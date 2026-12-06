@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#241240">
+<title>UNION : la consultation</title>
+<meta name="description" content="Classe ce qui doit changer à l’ESMT. Vos réponses deviennent le programme.">
+<script>document.documentElement.classList.add("js");</script>
+<style>
+/* Hallmark · v2.0.0 · theme: charte UNION (deck de programme) · job: deposit a ranking · nav: a hairline spine and a live deposit bar · hero: engraved cover · signature: the ranking that stays pinned while the six domains arrive */
+/* critique: a single scroll risks becoming a long form with decoration; the pin must do real work, so the ranking holds the screen while the choices arrive and the deposit bar reports state the whole way down. */
+/* note: ce document suit la charte UNION du deck de programme (surtitres en petites capitales espacees, mot accentue en italique dans les titres). Hallmark l'interdit (54, 67, 38i) sans derogation possible. La charte du client prime : les deux documents doivent se lire comme un meme jeu. Les autres regles sont tenues. */
+
+:root{
+  --wine:#3A1C5E; --wine-d:#241240; --wine-x:#170A2A;
+  --gold:#FE852A; --gold-l:#FFB36B; --gold-d:#C25E12;
+  --cream:#F6EFE3; --cream-d:#E8DECB;
+  --ink:#241240; --muted:#6B5B8A;
+  --rule:rgba(36,18,64,.26); --rule-f:rgba(36,18,64,.13);
+  --on-d:rgba(246,239,227,.94); --on-d2:rgba(246,239,227,.60); --on-d3:rgba(246,239,227,.18);
+  --tint-sel:rgba(254,133,42,.30); --tint-1:rgba(254,133,42,.07);
+  --tint-2:rgba(254,133,42,.12); --tint-3:rgba(254,133,42,.20);
+  --field:rgba(255,255,255,.44); --field-hi:#FFFCF5;
+  --shadow-edge:rgba(23,10,42,.18);
+  --serif:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,serif;
+  --sans:"Helvetica Neue",Arial,ui-sans-serif,system-ui,sans-serif;
+  --fs:clamp(15px,.4vw + 12.6px,18px);
+  --mar:clamp(18px,4vw,72px);
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px; --s8:64px; --s9:96px;
+  --e:cubic-bezier(.16,.84,.14,1);
+  --measure:46ch;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{overflow-x:clip}
+html{scroll-behavior:smooth}
+body{
+  min-height:100dvh;color:var(--on-d);background:var(--wine-d);
+  font:var(--fs)/1.5 var(--serif);-webkit-font-smoothing:antialiased;
+  caret-color:var(--gold-d);scrollbar-color:var(--gold-d) var(--wine-d);
+}
+::selection{background:var(--tint-sel)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* fond qui change de page en descendant, comme les feuillets du deck */
+#ground{position:fixed;inset:0;z-index:-2;background:var(--wine-d);
+  transition:background-color .9s var(--e)}
+#grain{position:fixed;inset:0;z-index:70;pointer-events:none;mix-blend-mode:multiply;opacity:.38;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E")}
+#edge{position:fixed;inset:0;z-index:69;pointer-events:none;
+  box-shadow:inset 0 0 clamp(40px,7vw,130px) var(--shadow-edge)}
+body[data-g="cream"]{color:var(--ink)}
+body[data-g="cream"] #ground{background:var(--cream)}
+body[data-g="wine"] #ground{background:var(--wine)}
+body[data-g="deep"] #ground{background:var(--wine-d)}
+body[data-g="abyss"] #ground{background:var(--wine-x)}
+
+/* en-tete */
+#run{position:fixed;inset-block-start:0;inset-inline:0;z-index:50;
+  display:flex;align-items:baseline;gap:var(--s4);
+  padding:var(--s3) var(--mar);
+  font:700 .6rem/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;
+  color:var(--on-d2);mix-blend-mode:difference}
+#run .wm{font:400 1.15rem/1 var(--serif);letter-spacing:.14em;text-transform:none;
+  color:var(--cream)}
+#pct{margin-inline-start:auto;font-variant-numeric:tabular-nums}
+
+/* epine de progression */
+#rmnote{position:fixed;inset-block-start:46px;inset-inline:var(--mar);z-index:60;
+  font:.72rem/1.4 var(--sans);color:var(--gold);border:1px solid var(--gold);
+  padding:var(--s2) var(--s3);background:var(--wine-x);max-inline-size:34rem}
+#spine{position:fixed;inset-block:0;inset-inline-start:max(10px,1.4vw);inline-size:2px;
+  z-index:50;background:var(--on-d3)}
+#spine i{display:block;block-size:100%;background:var(--gold);
+  transform:scaleY(0);transform-origin:top}
+body[data-g="cream"] #spine{background:var(--rule-f)}
+@media (max-width:40rem){#spine{display:none}}
+
+/* rythme */
+main{position:relative;z-index:10}
+section{padding-inline:var(--mar);max-inline-size:72rem;margin-inline:auto}
+.vh{min-block-size:100dvh;display:flex;flex-direction:column;justify-content:center;
+  padding-block:var(--s9)}
+.pad{padding-block:clamp(72px,14vh,160px)}
+
+.lab{display:flex;align-items:center;gap:.9em;margin-block-end:1.1em;
+  font:700 .6rem/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+body[data-g="cream"] .lab{color:var(--gold-d)}
+.lab s{inline-size:clamp(22px,2.4vw,44px);block-size:1px;background:currentColor;
+  flex:none;text-decoration:none}
+h1{font-weight:400;font-size:clamp(2.2rem,7vw,5.2rem);line-height:.98;letter-spacing:-.022em;
+  max-inline-size:14ch;overflow-wrap:break-word;min-inline-size:0;text-wrap:balance}
+h1 em{font-style:italic;color:var(--gold)}
+h2{font-weight:400;font-size:clamp(1.7rem,4.4vw,3.2rem);line-height:1.05;letter-spacing:-.018em;
+  max-inline-size:18ch;overflow-wrap:break-word;min-inline-size:0;text-wrap:balance}
+h2 em{font-style:italic;color:var(--gold)}
+body[data-g="cream"] h2 em{color:var(--gold-d)}
+.dbl{border-top:1px solid currentColor;border-bottom:1px solid currentColor;block-size:3px;
+  margin-block:var(--s5);color:var(--gold);max-inline-size:40rem}
+body[data-g="cream"] .dbl{color:var(--gold-d)}
+.lede{font-size:clamp(1.02rem,1.3vw,1.3rem);line-height:1.45;max-inline-size:var(--measure);
+  margin-block-start:var(--s4);text-wrap:pretty}
+.note{font:.8rem/1.55 var(--sans);max-inline-size:52ch;margin-block-start:var(--s4);
+  color:var(--on-d2);text-wrap:pretty}
+body[data-g="cream"] .note{color:var(--muted)}
+
+/* invitation a descendre */
+.scrolltip{display:flex;align-items:center;gap:var(--s3);margin-block-start:var(--s8);
+  font:700 .62rem/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--on-d2)}
+.scrolltip b{display:block;inline-size:1px;block-size:46px;background:currentColor;
+  transform-origin:top;animation:drip 2.4s var(--e) infinite}
+.scrolltip:hover b,.scrolltip:focus-within b{animation-play-state:paused}
+@keyframes drip{0%{transform:scaleY(0);opacity:0}
+  35%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+
+/* revelation a l'entree, pilotee par IntersectionObserver */
+/* sans script, tout est visible : le masquage n'existe que sous .js */
+.rv{transition:opacity .95s var(--e),transform 1.05s var(--e)}
+.js .rv{opacity:0;transform:translateY(64px) scale(.975)}
+.js .rv.in{transform:translateY(var(--py,0px))}
+.js .rv.in{opacity:1}
+.rv.d1{transition-delay:.13s}.rv.d2{transition-delay:.26s}.rv.d3{transition-delay:.39s}
+
+/* chapitre epingle : le classement tient l'ecran pendant que les domaines arrivent */
+#chapter{min-block-size:300vh;position:relative;max-inline-size:none;padding-inline:0}
+#pin{position:sticky;inset-block-start:0;min-block-size:100dvh;display:flex;
+  flex-direction:column;justify-content:center;
+  padding:var(--s9) var(--mar);max-inline-size:72rem;margin-inline:auto}
+.roll{border-top:3px double var(--gold-d);margin-block-start:var(--s5)}
+body[data-g="cream"] .roll{border-top-color:var(--gold-d)}
+.row{display:flex;align-items:stretch;inline-size:100%;cursor:pointer;text-align:start;
+  background:transparent;border:0;border-bottom:1px solid var(--rule-f);color:inherit;font:inherit;
+  transition:opacity .55s var(--e),transform .55s var(--e),background-color .25s var(--e)}
+.js .row > *{opacity:0}
+.js .row.up > *{opacity:1}
+.row:hover{background-color:var(--tint-1)}
+.row:active{background-color:var(--tint-2)}
+.row .rk{inline-size:clamp(50px,9vw,66px);flex:none;display:grid;place-items:center;
+  border-inline-end:1px solid var(--rule-f);font:400 1.45rem/1 var(--serif);
+  color:var(--muted);font-variant-numeric:tabular-nums;
+  transition:background-color .3s var(--e),color .3s var(--e)}
+.row[data-rank] .rk{background-color:var(--gold);color:var(--wine-d)}
+.row[data-rank]{background-color:var(--tint-1)}
+.row .nm{flex:1;min-inline-size:0;padding:var(--s4);
+  font:400 clamp(1.04rem,2.3vw,1.4rem)/1.2 var(--serif)}
+.row .ex{display:block;font:.73rem/1.35 var(--sans);color:var(--muted);margin-block-start:.3em}
+body[data-g="cream"] .row{border-bottom-color:var(--rule-f)}
+.hintline{font:.78rem/1.5 var(--sans);color:var(--muted);margin-block-start:var(--s3);
+  min-block-size:1lh}
+
+/* titre balaye au defilement */
+.wipe{clip-path:inset(0 0 0 0)}
+.js .wipe.cut{clip-path:inset(0 100% 0 0);transform:translateX(-.2em)}
+.wipe{transition:clip-path 1.1s var(--e),transform 1.1s var(--e)}
+
+/* echelle */
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  border:1px solid currentColor;margin-block-start:var(--s2);color:var(--on-d3)}
+body[data-g="cream"] .scale{color:var(--rule)}
+.scale button{min-block-size:62px;border:0;border-inline-end:1px solid currentColor;
+  background:transparent;color:var(--on-d);cursor:pointer;font:400 1.3rem/1 var(--serif);
+  font-variant-numeric:tabular-nums;
+  transition:background-color .25s var(--e),color .25s var(--e)}
+body[data-g="cream"] .scale button{color:var(--ink)}
+.scale button:last-child{border-inline-end:0}
+.scale button[aria-pressed="true"]{background-color:var(--gold);color:var(--wine-d)}
+.ends{display:flex;justify-content:space-between;font:.72rem/1.4 var(--sans);
+  color:var(--on-d2);margin-block-start:var(--s1)}
+body[data-g="cream"] .ends{color:var(--muted)}
+
+/* champs */
+.field{margin-block-start:var(--s5)}
+.field > label{display:block;font:.82rem/1.45 var(--sans);color:var(--on-d2);
+  margin-block-end:var(--s2)}
+body[data-g="cream"] .field > label{color:var(--muted)}
+textarea,input,select{inline-size:100%;font:var(--fs)/1.55 var(--serif);color:var(--ink);
+  background:var(--cream);border:1px solid var(--rule);padding:var(--s3);
+  min-block-size:48px;border-radius:0;
+  transition:background-color .25s var(--e),box-shadow .25s var(--e)}
+textarea{min-block-size:118px;resize:vertical}
+textarea::placeholder,input::placeholder{color:var(--muted)}
+textarea:focus,input:focus,select:focus{background-color:var(--field-hi)}
+select{appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23C25E12' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right var(--s3) center}
+.helper{min-block-size:1lh;font:.76rem/1.4 var(--sans);color:var(--on-d2);margin-block-start:var(--s1)}
+body[data-g="cream"] .helper{color:var(--muted)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:var(--s5)}
+
+.tags{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));
+  border-block-start:1px solid currentColor;border-inline-start:1px solid currentColor;
+  margin-block-start:var(--s2);color:var(--on-d3)}
+body[data-g="cream"] .tags{color:var(--rule)}
+.tag{min-block-size:54px;padding:var(--s3);cursor:pointer;text-align:start;background:transparent;
+  color:var(--on-d);border:0;border-inline-end:1px solid currentColor;
+  border-block-end:1px solid currentColor;font:.92rem/1.3 var(--sans);
+  transition:background-color .25s var(--e),color .25s var(--e)}
+body[data-g="cream"] .tag{color:var(--ink)}
+.tag[aria-pressed="true"]{background-color:var(--gold);color:var(--wine-d)}
+
+/* chiffres qui se comptent */
+.figs{display:flex;flex-wrap:wrap;gap:var(--s5) clamp(28px,5vw,64px);margin-block-start:var(--s6)}
+.figs b{display:block;font:400 clamp(2.2rem,5.5vw,3.8rem)/.84 var(--serif);letter-spacing:-.03em;
+  color:var(--gold);font-variant-numeric:tabular-nums}
+.figs span{display:block;font:.64rem/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase;
+  margin-block-start:.7em;max-inline-size:14ch;color:var(--on-d2)}
+body[data-g="cream"] .figs span{color:var(--muted)}
+
+/* barre de depot, toujours presente */
+#bar{position:fixed;inset-inline:0;inset-block-end:0;z-index:50;
+  display:flex;align-items:center;gap:var(--s4);
+  padding:var(--s3) var(--mar) calc(var(--s3) + env(safe-area-inset-bottom));
+  background:var(--wine-x);border-block-start:1px solid var(--on-d3);
+  transform:translateY(0);transition:transform .5s var(--e)}
+#bar.away{transform:translateY(110%)}
+#barstate{font:.78rem/1.35 var(--sans);color:var(--on-d2);min-inline-size:0;flex:1}
+#barstate b{color:var(--gold);font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-block-size:48px;
+  padding-inline:var(--s6);cursor:pointer;border:1px solid var(--gold);background:var(--gold);
+  color:var(--wine-d);border-radius:0;font:600 .9rem/1 var(--sans);flex:none;
+  transition:background-color .25s var(--e),color .25s var(--e),border-color .25s var(--e)}
+.btn:hover{background-color:var(--cream);border-color:var(--cream)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{background:transparent;border-color:var(--on-d3);color:var(--on-d2);cursor:not-allowed}
+
+/* recepisse */
+.stub{border:1px solid var(--gold);padding:var(--s7);margin-block-start:var(--s5);
+  background:var(--tint-1)}
+.stub .ref{font:400 clamp(2.4rem,8vw,4rem)/1 var(--serif);color:var(--gold);letter-spacing:.08em}
+.stub ol{list-style:none;counter-reset:r;margin-block-start:var(--s4)}
+.stub ol li{counter-increment:r;display:flex;gap:var(--s3);align-items:baseline;
+  padding-block:var(--s2);border-block-end:1px solid var(--on-d3)}
+.stub ol li::before{content:counter(r);font:400 1.2rem/1 var(--serif);color:var(--gold);
+  flex:none;inline-size:1.5em}
+.stub dl{display:grid;grid-template-columns:minmax(0,9rem) minmax(0,1fr);
+  gap:var(--s2) var(--s4);margin-block-start:var(--s4)}
+.stub dt{font:.76rem/1.4 var(--sans);color:var(--on-d2)}
+.stub dd{overflow-wrap:break-word;min-inline-size:0}
+.state{font:.8rem/1.5 var(--sans);color:var(--on-d2);margin-block-start:var(--s5);
+  max-inline-size:var(--measure)}
+.state b{color:var(--gold);font-weight:700}
+.orn{display:block;font-size:1.1em;letter-spacing:.6em;color:var(--gold);opacity:.7;
+  margin-block-start:var(--s6)}
+
+
+/* ================= CHORÉGRAPHIE ================= */
+/* Tout en transform et opacity. Rien qui declenche un recalcul de mise en page. */
+
+/* 1 · type cinetique : les mots montent de leur gouttiere */
+.kin{display:inline}
+.kin .w{display:inline-block;overflow:hidden;vertical-align:top;padding-block-end:.14em}
+.kin .w > i{display:inline-block;font-style:inherit;color:inherit;
+  transform:translateY(110%);transition:transform .9s var(--e)}
+.kin.lit .w > i{transform:none}
+
+/* 1b · les titres de section se devoilent par la gauche */
+.js h2.rv{clip-path:inset(0 100% 0 0)}
+.js h2.rv.in{clip-path:inset(0 0 0 0);transition:clip-path 1.1s var(--e),
+  opacity .95s var(--e),transform .25s linear}
+
+/* 2 · mots qui s'allument au defilement */
+.scrub i{font-style:inherit;opacity:.16;transition:opacity .35s linear}
+.scrub i.on{opacity:1}
+
+/* 3 · sceau grave qui tourne avec le defilement */
+#seal{position:fixed;inset-block-end:calc(92px + env(safe-area-inset-bottom));
+  inset-inline-end:max(12px,2vw);z-index:45;inline-size:clamp(56px,7vw,86px);
+  block-size:clamp(72px,8.5vw,112px);pointer-events:none;opacity:.78;
+  transition:opacity .5s var(--e)}
+#seal svg{inline-size:100%;block-size:100%;display:block}
+#seal .ring{transform-origin:50% 50%}
+#seal text{fill:var(--gold);font:700 9px var(--sans);letter-spacing:2.4px}
+#seal circle{stroke:var(--gold);fill:none}
+.js #seal circle{stroke-dasharray:300;stroke-dashoffset:300;
+  animation:draw 1.6s var(--e) .3s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+body[data-g="cream"] #seal text{fill:var(--gold-d)}
+body[data-g="cream"] #seal circle{stroke:var(--gold-d)}
+@media (max-width:30rem){#seal{inline-size:62px;block-size:62px;opacity:.72;
+  inset-block-end:calc(84px + env(safe-area-inset-bottom))}}
+
+/* 4 · chiffre fantome derriere le chapitre epingle */
+#ghost{position:absolute;inset-block-start:50%;inset-inline-end:max(-2vw,-28px);
+  z-index:-1;font:400 clamp(9rem,30vw,26rem)/.8 var(--serif);color:var(--gold);
+  opacity:.17;pointer-events:none;user-select:none;transform:translateY(-50%);
+  font-variant-numeric:tabular-nums;transition:opacity .4s var(--e)}
+@media (max-width:48rem){#ghost{inset-inline-end:-6vw;inset-block-start:62%;
+  font-size:42vw;opacity:.13}}
+#pin{position:sticky;isolation:isolate}
+
+/* 5 · les lignes entrent par la gauche, derriere un cache */
+.js .row > *{clip-path:inset(0 100% 0 0);transform:translateX(-12px);
+  transition:clip-path .62s var(--e),transform .62s var(--e),opacity .42s var(--e)}
+.js .row.up > *{clip-path:inset(0 0 0 0);transform:none}
+.js .row > .rk{transition-delay:.04s}
+
+/* 6 · le numero de rang se pose comme un tampon */
+.row .rk{transform:scale(1)}
+.row[data-rank] .rk{animation:stamp .42s cubic-bezier(.2,1.7,.4,1)}
+@keyframes stamp{0%{transform:scale(2.1) rotate(-12deg);opacity:0}
+  60%{transform:scale(.94) rotate(2deg);opacity:1}100%{transform:none;opacity:1}}
+
+/* 7 · feuille diagonale au changement de feuillet */
+/* lame de tourne-page : une tranche doree traverse, elle ne masque jamais la page */
+#wipe{display:none}
+.js #wipe{display:block;position:fixed;inset-block:-12%;inset-inline-start:0;inline-size:22vw;
+  min-inline-size:130px;z-index:48;pointer-events:none;opacity:0;
+  background:var(--gold);transform:skewX(-11deg) translateX(-260%);
+  box-shadow:14px 0 0 var(--wine),26px 0 0 var(--wine-x)}
+#wipe.go{animation:blade .85s var(--e)}
+@keyframes blade{
+  0%{opacity:.95;transform:skewX(-11deg) translateX(-260%)}
+  100%{opacity:.95;transform:skewX(-11deg) translateX(820%)}}
+
+/* 8 · compteur a rouleau */
+.odo{display:inline-block;overflow:hidden;block-size:.92em;vertical-align:-.08em}
+.odo u{display:block;text-decoration:none;transition:transform .8s var(--e)}
+
+/* 9 · retour au doigt sur toutes les commandes */
+.row:active{transform:scale(.985)}
+.tag:active,.scale button:active{transform:scale(.96)}
+.tag,.scale button{transition:background-color .25s var(--e),color .25s var(--e),
+  transform .16s var(--e)}
+.btn{transition:background-color .25s var(--e),color .25s var(--e),
+  border-color .25s var(--e),transform .16s var(--e)}
+
+/* 10 · le filet double se trace */
+.dbl{transform:scaleX(0);transform-origin:left;transition:transform 1s var(--e) .15s}
+.js .dbl.in,.dbl.in{transform:scaleX(1)}
+.js .dbl{transform:scaleX(0)}
+
+@media (prefers-reduced-motion:reduce){
+  .js .kin .w > i{transform:none}
+  .scrub i{opacity:1}
+  .js .row > *{clip-path:inset(0 0 0 0);transform:none;opacity:1}
+  .row[data-rank] .rk{animation:none}
+  #wipe.go{animation:none}
+  .js .dbl{transform:scaleX(1)}
+  #seal .ring{transform:none!important}
+}
+
+/* ecrans courts : l'ouverture doit tenir d'un seul tenant */
+@media (max-height:620px),(max-width:360px){
+  .vh{padding-block:var(--s7)}
+  .scrolltip{margin-block-start:var(--s5)}
+  .scrolltip b{block-size:30px}
+  .figs{gap:var(--s4) var(--s6);margin-block-start:var(--s5)}
+  .figs b{font-size:clamp(1.8rem,9vw,2.4rem)}
+  .lede{font-size:1rem}
+}
+@media (max-width:640px){
+  .stub{padding:var(--s5)} .stub dl{grid-template-columns:minmax(0,1fr)}
+  #bar{gap:var(--s3)} .btn{padding-inline:var(--s4);font-size:.84rem}
+  #chapter{min-block-size:260vh}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  .js .rv,.js .rv.in{opacity:1;transform:none}
+  .js .row > *{opacity:1}
+  .js .wipe.cut{clip-path:inset(0 0 0 0);transform:none}
+}
+</style>
+</head>
+<body data-g="deep">
+<div id="ground" aria-hidden="true"></div>
+<div id="grain" aria-hidden="true"></div><div id="edge" aria-hidden="true"></div>
+<div id="wipe" aria-hidden="true"></div>
+<p id="rmnote" hidden>Animations réduites : c’est le réglage « Réduire les animations » de ton
+  appareil qui les désactive, pas la page.</p>
+<div id="seal" aria-hidden="true"><svg viewBox="0 0 100 100">
+  <g class="ring"><circle cx="50" cy="50" r="46" stroke-width="1.5"/>
+  <circle cx="50" cy="50" r="39" stroke-width="0.7"/>
+  <path id="sealpath" d="M50 16 a34 34 0 1 1 -.1 0" fill="none"/>
+  <text><textPath href="#sealpath" startOffset="50%" text-anchor="middle">
+    UNION ESMT CONSULTATION </textPath></text></g>
+</svg></div>
+
+<header id="run">
+  <span class="wm">UNION</span>
+  <span id="pct">0 %</span>
+</header>
+<div id="spine" aria-hidden="true"><i></i></div>
+
+<main>
+
+<!-- 1 · L'INTERRUPTION : on nomme sa pensée avant qu'il la formule -->
+<section class="vh" data-g="deep">
+  <p class="lab rv"><s></s>Élections étudiantes de l’ESMT</p>
+  <h1 class="kin" data-kin>Encore un formulaire, tu te dis.</h1>
+  <div class="dbl rv d1"></div>
+  <p class="lede rv d1">On sait. Les autres années, on t’a demandé ton avis, et tu n’as jamais
+    su ce que c’était devenu.</p>
+  <p class="scrolltip rv d2">Celui-là est différent, descends<b></b></p>
+</section>
+
+<!-- 2 · LE RENVERSEMENT : la preuve, pas la promesse -->
+<section class="vh" data-g="abyss">
+  <h2 class="scrub" data-scrub>Cette fois, la page est <em>blanche</em>.</h2>
+  <p class="lede rv">Tu ne verras aucune promesse ici, parce qu’il n’y en a pas encore.
+    Rien n’est décidé. Le programme sera écrit après, à partir de ce que vous aurez déposé.</p>
+  <p class="note rv d1">On publiera le classement complet, avec le nombre de voix derrière
+    chaque ligne. Tu pourras vérifier que ta réponse a compté.</p>
+</section>
+
+<!-- 3 · L'INVITATION : ce qu'il y gagne, nommément -->
+<section class="vh" data-g="wine">
+  <p class="lab rv"><s></s>Ce que tu y gagnes</p>
+  <h2 class="rv d1">Et ton nom <em>restera dessus</em>.</h2>
+  <p class="lede rv d1">Chaque idée retenue sera annoncée devant tout le monde, avec le nom de
+    celle ou celui qui l’a proposée. Pas un sondage anonyme de plus.</p>
+  <div class="figs rv d2">
+    <div><b>3</b><span>minutes</span></div>
+    <div><b>6</b><span>domaines à classer</span></div>
+    <div><b>1</b><span>idée qui portera ton nom</span></div>
+  </div>
+  <p class="scrolltip rv d3">On commence<b></b></p>
+</section>
+
+<!-- CHAPITRE ÉPINGLÉ : LE CLASSEMENT -->
+<section id="chapter" data-g="cream">
+  <span id="ghost" aria-hidden="true">01</span>
+  <div id="pin">
+    <p class="lab"><s></s>Le classement</p>
+    <h2>Classe les <em>trois</em> qui te pèsent le plus.</h2>
+    <p class="note">Touche dans l’ordre : le premier devient ton n°1. Touche à nouveau pour retirer.</p>
+    <div class="roll" id="roll"></div>
+    <p class="hintline" id="hint">Continue de descendre, les domaines arrivent.</p>
+  </div>
+</section>
+
+<!-- INTENSITÉ -->
+<section class="pad" data-g="cream">
+  <p class="lab rv"><s></s>Ton n°1</p>
+  <h2 class="rv" id="h2heat">À quel point ça te pèse&nbsp;?</h2>
+  <div class="field rv d1">
+    <div class="scale" id="scale" role="group" aria-label="Intensité de 1 à 5"></div>
+    <div class="ends"><span>ça passe</span><span>insupportable</span></div>
+  </div>
+  <div class="field rv d2">
+    <label for="qa">Qu’est-ce qui coince exactement&nbsp;?</label>
+    <textarea id="qa" rows="4" placeholder="Écris comme tu parles. Personne ne corrigera."></textarea>
+    <p class="helper" id="wa"></p>
+  </div>
+</section>
+
+<!-- CE QUI SE DIT -->
+<section class="pad" data-g="wine">
+  <p class="lab rv"><s></s>Ce qui se dit</p>
+  <h2 class="rv">Deux questions, <em>aucune obligatoire</em>.</h2>
+  <div class="field rv d1">
+    <label for="qb">Quand tes camarades se plaignent de l’école, ils disent quoi exactement&nbsp;?</label>
+    <textarea id="qb" rows="3" placeholder="Rapporte leurs mots, pas les tiens."></textarea>
+  </div>
+  <div class="field rv d2">
+    <label for="qc">Cette année sera réussie pour toi si…</label>
+    <textarea id="qc" rows="3" placeholder="Une phrase suffit."></textarea>
+  </div>
+</section>
+
+<!-- L'IDÉE -->
+<section class="pad" data-g="abyss" id="idee">
+  <p class="lab rv"><s></s>Ta proposition</p>
+  <h2 class="rv">Si tu pouvais lancer <em>une seule chose</em> à l’ESMT cette année.</h2>
+  <p class="note rv">Une activité, un service, un rendez-vous, n’importe quoi qui n’existe pas
+    encore. On ne te propose aucune liste&nbsp;: c’est à toi d’inventer.</p>
+  <div class="field rv d1">
+    <label for="qi">Décris-la en quelques lignes</label>
+    <textarea id="qi" rows="4" placeholder="Ce que c’est, pour qui, à quel moment de l’année."></textarea>
+    <p class="helper" id="wi"></p>
+  </div>
+  <div class="field rv d2">
+    <label for="qin">Donne-lui un nom</label>
+    <input id="qin" type="text" maxlength="48" placeholder="Le nom qu’elle porterait sur l’affiche">
+  </div>
+  <p class="note rv d3">Les idées retenues seront annoncées publiquement&nbsp;: avec le nom de
+    celle ou celui qui l’a proposée, si tu nous laisses ton prénom plus bas.</p>
+</section>
+
+<!-- TOI -->
+<section class="pad" data-g="cream">
+  <p class="lab rv"><s></s>Pour le dépouillement</p>
+  <h2 class="rv">Et toi, tu es <em>qui</em>&nbsp;?</h2>
+  <p class="note rv">Pour savoir quelle filière dit quoi. Rien n’est publié.</p>
+  <div class="field rv d1">
+    <label id="lblEng">Pendant la campagne, tu te vois comment</label>
+    <div class="tags" id="roles" role="group" aria-labelledby="lblEng"></div>
+  </div>
+  <div class="cols rv d2">
+    <div class="field"><label for="fil">Filière</label>
+      <select id="fil"><option value="">Non précisé</option><option>LTI</option><option>LMEN</option>
+      <option>LS2E</option><option>INGC</option><option>MASTER</option></select></div>
+    <div class="field"><label for="niv">Niveau</label>
+      <select id="niv"><option value="">Non précisé</option><option>1re année</option>
+      <option>2e année</option><option>3e année</option><option>4e année</option>
+      <option>5e année</option></select></div>
+  </div>
+  <div class="cols rv d3">
+    <div class="field"><label for="pre">Prénom, si tu veux</label>
+      <input id="pre" type="text" autocomplete="given-name" placeholder="Non précisé"></div>
+    <div class="field"><label for="tel">WhatsApp, si tu veux</label>
+      <input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="Non précisé"></div>
+  </div>
+  <p class="note rv">Un seul usage&nbsp;: te dire si ton idée a été retenue, et t’envoyer le bilan.</p>
+</section>
+
+<!-- RÉCÉPISSÉ -->
+<section class="vh" data-g="deep" id="end">
+  <p class="lab rv"><s></s>Récépissé</p>
+  <h2 class="rv d1" id="thx">Dépose ta réponse.</h2>
+  <p class="lede rv d1" id="endlede">Quand tu as classé tes trois domaines, le bouton en bas
+    verse ta réponse au dépouillement.</p>
+  <div class="stub rv d2" id="stub" hidden>
+    <p class="ref" id="ref">····</p>
+    <ol id="podium"></ol>
+    <dl id="recap"></dl>
+  </div>
+  <p class="state rv d3" id="state" hidden></p>
+  <span class="orn rv d3" aria-hidden="true">· · ·</span>
+</section>
+
+</main>
+
+<footer id="bar">
+  <p id="barstate">Classe <b>3</b> domaines pour déposer.</p>
+  <button type="button" class="btn" id="depose" disabled>Déposer</button>
+</footer>
+
+<script>
+(function(){
+"use strict";
+/* ===== À RENSEIGNER AVANT DIFFUSION ===== */
+var CONFIG = { endpoint:"https://script.google.com/macros/s/AKfycbxcjsRvJhQhAF6IgFt8oq6vRyTHRjzSJVWGLaWConkcPF78HbW7lpKsjMylima_q9bD/exec", liste:"UNION" };
+
+var $=function(s){return document.querySelector(s);},
+    $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s));},
+    RM=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+var DOM=[
+ {id:"cours", t:"Les cours et les profs", e:"rythme, contenu, pédagogie, examens"},
+ {id:"lieux", t:"Les locaux et le cadre", e:"salles, propreté, confort, lieux de vie"},
+ {id:"argent",t:"L’argent",               e:"frais, dépenses du quotidien, services"},
+ {id:"admin", t:"L’administration",       e:"démarches, délais, information"},
+ {id:"vie",   t:"L’ambiance entre nous",  e:"cohésion, activités, représentation"},
+ {id:"apres", t:"L’après ESMT",           e:"stages, réseau, premier emploi"}
+];
+var ROLES=["Je vote, c’est tout","Je viens aux événements","Je peux donner un coup de main",
+           "Je peux aider en com ou en design","Ambassadeur de ma classe",
+           "Juste être tenu au courant"];
+var NEED=3;
+var S={rank:[],heat:0,roles:[],sent:false};
+var REF=(function(){var c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",s="";
+  for(var i=0;i<4;i++)s+=c[Math.floor(Math.random()*c.length)];return s;})();
+function dom(id){return DOM.filter(function(d){return d.id===id;})[0];}
+function words(v){return v.trim()?v.trim().split(/\s+/).length:0;}
+function val(id){var e=$(id);return e?e.value.trim():"";}
+
+
+/* ================= CHORÉGRAPHIE ================= */
+/* Un seul rAF pilote tout. Aucune lecture de mise en page dans la boucle
+   en dehors de getBoundingClientRect, qui est mise en cache par image. */
+
+/* decoupe un titre en mots masques, sans toucher au balisage source */
+function splitWords(el,cls){
+  var out=[];
+  (function walk(node,into){
+    Array.prototype.slice.call(node.childNodes).forEach(function(n){
+      if(n.nodeType===3){
+        var parts=n.nodeValue.split(/(\s+)/);
+        parts.forEach(function(t){
+          if(!t) return;
+          if(/^\s+$/.test(t)){ into.appendChild(document.createTextNode(t)); return; }
+          var w=document.createElement("span"); w.className="w";
+          var i=document.createElement("i"); i.textContent=t;
+          w.appendChild(i); into.appendChild(w); out.push(i);
+        });
+      } else if(n.nodeType===1){
+        var c=n.cloneNode(false); into.appendChild(c); walk(n,c);
+      }
+    });
+  })(el, (function(){ var f=document.createDocumentFragment(); return f; })());
+  return out;
+}
+function kinetic(el){
+  var frag=document.createDocumentFragment(), out=[];
+  (function walk(src,dst){
+    Array.prototype.slice.call(src.childNodes).forEach(function(n){
+      if(n.nodeType===3){
+        n.nodeValue.split(/(\s+)/).forEach(function(t){
+          if(!t) return;
+          if(/^\s+$/.test(t)){ dst.appendChild(document.createTextNode(" ")); return; }
+          var w=document.createElement("span"); w.className="w";
+          var i=document.createElement("i"); i.textContent=t;
+          w.appendChild(i); dst.appendChild(w); out.push(i);
+        });
+      } else if(n.nodeType===1){
+        var c=n.cloneNode(false); dst.appendChild(c); walk(n,c);
+      }
+    });
+  })(el,frag);
+  el.textContent=""; el.appendChild(frag);
+  out.forEach(function(i,k){ i.style.transitionDelay=(k*0.075).toFixed(3)+"s"; });
+  return out;
+}
+
+var KIN=$$("[data-kin]");
+if(!RM) KIN.forEach(function(el){ kinetic(el); el.classList.add("kin"); });
+window.setTimeout(function(){ KIN.forEach(function(el){ el.classList.add("lit"); }); },180);
+
+/* mots qui s'allument au defilement */
+var SCRUBS=$$("[data-scrub]").map(function(el){
+  if(RM) return null;
+  var items=kinetic(el);
+  items.forEach(function(i){ i.style.transitionDelay=""; i.parentNode.style.overflow="visible";
+    i.style.transform="none"; });
+  el.classList.remove("kin");
+  return {el:el,items:items};
+}).filter(Boolean);
+
+/* sceau, chiffre fantome, feuille diagonale */
+var SEAL=$("#seal")?$("#seal").querySelector(".ring"):null;
+var GHOST=$("#ghost");
+var WIPE=$("#wipe");
+var lastG=document.body.dataset.g;
+function sweep(){
+  if(RM||!WIPE) return;
+  WIPE.classList.remove("go");
+  void WIPE.offsetWidth;
+  WIPE.classList.add("go");
+}
+
+/* filets qui se tracent */
+var iod=new IntersectionObserver(function(es){
+  es.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add("in");
+    iod.unobserve(en.target); } });
+},{threshold:.4});
+$$(".dbl").forEach(function(el){iod.observe(el);});
+
+/* ---------- revelations a l'entree ---------- */
+var PENDING=$$(".rv");
+var io=new IntersectionObserver(function(es){
+  es.forEach(function(en){ if(en.isIntersecting) light(en.target); });
+},{rootMargin:"0px 0px -12% 0px",threshold:.12});
+PENDING.forEach(function(el){io.observe(el);});
+function light(el){
+  if(el.classList.contains("in")) return;
+  el.classList.add("in");
+  io.unobserve(el);
+  var k=PENDING.indexOf(el); if(k>-1) PENDING.splice(k,1);
+}
+/* filet de securite : la boucle de defilement rattrape tout element
+   deja dans la fenetre que l'observateur n'aurait pas signale. */
+function sweepReveal(){
+  if(!PENDING.length) return;
+  var vh=window.innerHeight;
+  for(var i=PENDING.length-1;i>=0;i--){
+    var r=PENDING[i].getBoundingClientRect();
+    if(r.top < vh*0.92 && r.bottom > 0) light(PENDING[i]);
+  }
+}
+
+/* le titre balaye se decouvre quand il entre */
+var iow=new IntersectionObserver(function(es){
+  es.forEach(function(en){ if(en.isIntersecting){ en.target.classList.remove("cut");
+    iow.unobserve(en.target); } });
+},{threshold:.4});
+$$(".wipe").forEach(function(el){iow.observe(el);});
+
+/* ---------- fond : la section qui croise le centre de l'ecran gagne ----------
+   (un observateur a seuil ne marche pas : le chapitre epingle fait 360vh
+   et n'est jamais a moitie visible) */
+var GROUNDS=$$("section[data-g]");
+var PARA=[];
+$$("section[data-g]").forEach(function(sec){
+  var h=sec.querySelector("h1,h2"), n=sec.querySelector(".note,.lede");
+  if(h) PARA.push({el:h,k:-0.085});
+  if(n) PARA.push({el:n,k:-0.035});
+});
+function parallax(){
+  if(RM) return;
+  var vh=window.innerHeight;
+  for(var i=0;i<PARA.length;i++){
+    var o=PARA[i], r=o.el.getBoundingClientRect();
+    if(r.bottom<-120||r.top>vh+120) continue;
+    var d=(r.top+r.height/2-vh/2)*o.k;
+    o.el.style.setProperty("--py",d.toFixed(1)+"px");
+  }
+}
+function ground(){
+  var mid=window.innerHeight/2, found=null;
+  for(var i=0;i<GROUNDS.length;i++){
+    var r=GROUNDS[i].getBoundingClientRect();
+    if(r.top<=mid && r.bottom>=mid){ found=GROUNDS[i]; break; }
+  }
+  if(!found) found=GROUNDS[window.scrollY<10?0:GROUNDS.length-1];
+  var g=found.dataset.g||"deep";
+  if(document.body.dataset.g!==g){ document.body.dataset.g=g;
+    if(g!==lastG){ lastG=g; sweep(); } }
+}
+
+/* ---------- bordereau : les lignes montent au fil du chapitre epingle ---------- */
+$("#roll").innerHTML=DOM.map(function(d){
+  return '<button type="button" class="row" data-d="'+d.id+'">'+
+    '<span class="rk" aria-hidden="true">·</span>'+
+    '<span class="nm">'+d.t+'<span class="ex">'+d.e+'</span></span></button>';}).join("");
+var ROWS=$$("#roll .row");
+if(RM) ROWS.forEach(function(r){r.classList.add("up");});
+
+$("#roll").addEventListener("click",function(ev){
+  var b=ev.target.closest(".row"); if(!b) return;
+  var id=b.dataset.d, at=S.rank.indexOf(id);
+  if(at>-1) S.rank.splice(at,1);
+  else { if(S.rank.length>=NEED) return; S.rank.push(id); }
+  paintRank();
+});
+function paintRank(){
+  ROWS.forEach(function(r){
+    var at=S.rank.indexOf(r.dataset.d);
+    if(at>-1){ r.dataset.rank=String(at+1); r.querySelector(".rk").textContent=String(at+1);
+      r.setAttribute("aria-label",dom(r.dataset.d).t+", classé "+(at+1)); }
+    else { delete r.dataset.rank; r.querySelector(".rk").textContent="·";
+      r.removeAttribute("aria-label"); }
+  });
+  var left=NEED-S.rank.length;
+  $("#hint").textContent = left===NEED ? "Touche celui qui te pèse le plus."
+    : (left>0 ? "Encore "+left+(left>1?" choix.":" choix.") : "Classement complet. Continue à descendre.");
+  if(S.rank.length) $("#h2heat").innerHTML="Ton n°1 : <em>"+dom(S.rank[0]).t+"</em>. À quel point ça te pèse&nbsp;?";
+  bar();
+}
+
+/* ---------- echelle, champs, engagement ---------- */
+$("#scale").innerHTML=[1,2,3,4,5].map(function(v){
+  return '<button type="button" aria-pressed="false" data-v="'+v+'">'+v+'</button>';}).join("");
+$("#scale").addEventListener("click",function(ev){
+  var b=ev.target.closest("button[data-v]"); if(!b) return;
+  S.heat=Number(b.dataset.v);
+  $$("#scale button").forEach(function(x){
+    x.setAttribute("aria-pressed",String(Number(x.dataset.v)===S.heat));});
+});
+[["#qa","#wa"],["#qi","#wi"]].forEach(function(pair){
+  var t=$(pair[0]), out=$(pair[1]);
+  if(!t||!out) return;
+  t.addEventListener("input",function(){
+    var n=words(this.value);
+    out.textContent = n ? (n>1?n+" mots":"1 mot") : "";
+  });
+});
+$("#roles").innerHTML=ROLES.map(function(r,i){
+  return '<button type="button" class="tag" aria-pressed="false" data-i="'+i+'">'+r+'</button>';
+}).join("");
+$("#roles").addEventListener("click",function(ev){
+  var b=ev.target.closest(".tag"); if(!b) return;
+  var v=ROLES[Number(b.dataset.i)], at=S.roles.indexOf(v);
+  if(at>-1) S.roles.splice(at,1); else S.roles.push(v);
+  b.setAttribute("aria-pressed",String(at<0));
+});
+
+/* ---------- defilement : epine, pourcentage, arrivee des lignes ---------- */
+var chap=$("#chapter"), spine=$("#spine").firstElementChild, ticking=false;
+function onScroll(){
+  if(ticking) return;
+  ticking=true;
+  requestAnimationFrame(function(){
+    ticking=false;
+    var h=document.documentElement.scrollHeight-window.innerHeight;
+    var p=h>0?Math.min(1,Math.max(0,window.scrollY/h)):0;
+    spine.style.transform="scaleY("+p.toFixed(4)+")";
+    $("#pct").textContent=Math.round(p*100)+" %";
+    ground();
+    if(!RM && chap){
+      var r=chap.getBoundingClientRect();
+      var span=r.height-window.innerHeight;
+      var cp=span>0?Math.min(1,Math.max(0,-r.top/span)):0;
+      var shown=Math.max(1,Math.ceil(Math.min(1,cp/0.62)*ROWS.length));
+      ROWS.forEach(function(row,i){ row.classList.toggle("up", i<shown); });
+      if(GHOST){
+        var n=Math.max(1,Math.min(ROWS.length,shown||1));
+        var txt=(n<10?"0":"")+n;
+        if(GHOST.textContent!==txt) GHOST.textContent=txt;
+      }
+    }
+    sweepReveal();
+    parallax();
+    if(!RM && SEAL) SEAL.style.transform="rotate("+(p*300).toFixed(2)+"deg)";
+    if(!RM){
+      for(var si=0;si<SCRUBS.length;si++){
+        var sc=SCRUBS[si], rr=sc.el.getBoundingClientRect();
+        var vis=1-(rr.top-window.innerHeight*0.18)/(window.innerHeight*0.62);
+        vis=Math.min(1,Math.max(0,vis));
+        var upto=Math.round(vis*sc.items.length);
+        for(var ii=0;ii<sc.items.length;ii++) sc.items[ii].classList.toggle("on",ii<upto);
+      }
+    }
+  });
+}
+window.addEventListener("scroll",onScroll,{passive:true});
+window.addEventListener("load",function(){window.setTimeout(onScroll,60);});
+window.addEventListener("resize",onScroll,{passive:true});
+onScroll();
+
+/* ---------- barre de depot ---------- */
+function bar(){
+  var ok=S.rank.length===NEED;
+  $("#depose").disabled=!ok || S.sent;
+  var el=$("#barstate");
+  el.textContent="";
+  if(S.sent){ el.textContent="Réponse déposée. Merci."; return; }
+  var b=document.createElement("b");
+  if(ok){ b.textContent="Prêt"; el.appendChild(b);
+    el.appendChild(document.createTextNode(" : ton classement est complet.")); }
+  else { b.textContent=String(NEED-S.rank.length);
+    el.appendChild(document.createTextNode("Classe encore "));
+    el.appendChild(b);
+    el.appendChild(document.createTextNode(" domaine"+((NEED-S.rank.length)>1?"s":"")+" pour déposer.")); }
+}
+paintRank();
+
+/* ---------- depot + file hors ligne ---------- */
+var QK="union_defile_q";
+function Q(){try{return JSON.parse(localStorage.getItem(QK)||"[]");}catch(e){return [];}}
+function setQ(q){try{localStorage.setItem(QK,JSON.stringify(q.slice(-40)));}catch(e){}}
+function post(rec){
+  if(!CONFIG.endpoint) return Promise.reject(new Error("sans endpoint"));
+  return fetch(CONFIG.endpoint,{method:"POST",mode:"cors",keepalive:true,
+    headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(rec)})
+    .then(function(r){ if(!r.ok) throw new Error("http"); return r; });
+}
+function flush(){
+  var q=Q(); if(!q.length) return Promise.resolve();
+  return post(q[0]).then(function(){var r=Q();r.shift();setQ(r);return flush();})
+    .catch(function(){});
+}
+window.addEventListener("online",flush);
+function say(strong,rest){
+  var el=$("#state"); el.hidden=false; el.textContent="";
+  var b=document.createElement("b"); b.textContent=strong; el.appendChild(b);
+  if(rest) el.appendChild(document.createTextNode(" "+rest));
+}
+
+$("#depose").addEventListener("click",function(){
+  if(S.rank.length<NEED || S.sent) return;
+  S.sent=true;
+  var pre=val("#pre");
+  $("#ref").textContent=REF;
+  $("#thx").textContent = pre ? "Déposé, merci "+pre+"." : "Déposé.";
+  $("#endlede").textContent="Ta réponse est versée au dépouillement. Les axes du programme sortiront de ce que vous aurez écrit.";
+  var ol=$("#podium"); ol.textContent="";
+  S.rank.forEach(function(id){
+    var li=document.createElement("li"); li.textContent=dom(id).t; ol.appendChild(li);});
+  var idee=val("#qi"), nomIdee=val("#qin");
+  var rows=[["Intensité sur le n°1",S.heat?S.heat+" sur 5":"Non notée"]];
+  if(idee||nomIdee) rows.push(["Ton idée",nomIdee||idee.slice(0,60)+(idee.length>60?"…":"")]);
+  rows.push(["Filière",val("#fil")||"Non précisée"],
+            ["Engagement",S.roles.length?S.roles.join(", "):"Aucun"]);
+  var dl=$("#recap"); dl.textContent="";
+  rows.forEach(function(r){
+    var dt=document.createElement("dt"); dt.textContent=r[0];
+    var dd=document.createElement("dd"); dd.textContent=r[1];
+    dl.appendChild(dt); dl.appendChild(dd);});
+  var stub=$("#stub"); stub.hidden=false;
+  requestAnimationFrame(function(){ stub.classList.add("in"); });
+  $("#end").scrollIntoView({behavior:RM?"auto":"smooth",block:"start"});
+
+  var pts={}; DOM.forEach(function(d){pts[d.id]=0;});
+  S.rank.forEach(function(id,i){pts[id]=NEED-i;});
+  var rec={ref:REF,ts:new Date().toISOString(),liste:CONFIG.liste,
+    rang1:dom(S.rank[0]).t,rang2:dom(S.rank[1]).t,rang3:dom(S.rank[2]).t,
+    points:pts,intensite:S.heat||null,
+    coince:val("#qa")||null,camarades:val("#qb")||null,reussite:val("#qc")||null,
+    idee:idee||null,nomIdee:nomIdee||null,
+    engagement:S.roles,filiere:val("#fil")||null,niveau:val("#niv")||null,
+    prenom:pre||null,contact:val("#tel")||null};
+  bar();
+  if(!CONFIG.endpoint){ say("Mode démonstration :","aucun point de collecte n’est branché."); return; }
+  say("Enregistrement en cours","");
+  post(rec).then(function(){ say("Réponse enregistrée.",""); flush(); })
+    .catch(function(){ var q=Q(); q.push(rec); setQ(q);
+      say("Réponse gardée hors ligne :","elle repartira dès que la connexion revient."); });
+});
+})();
+</script>
+
+<!-- ================================================================
+     CODE DE COLLECTE — À COLLER DANS GOOGLE APPS SCRIPT
+     Tout tient dans ce seul fichier : la page et son point de collecte.
+     Recopie le bloc ci-dessous (sans ces lignes de cadre) dans
+     Extensions ▸ Apps Script d'une Google Sheet neuve, puis déploie.
+     Les « –– » doivent redevenir des doubles tirets à la lecture :
+     un commentaire HTML ne supporte pas deux tirets consécutifs.
+     ================================================================
+
+/* ===================================================================
+   UNION · consultation des étudiants — collecte dans une Google Sheet
+   ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––-
+   L’étudiant ne voit jamais Google : la page envoie en arrière-plan.
+   Toi, tu ouvres une feuille où chaque réponse est une ligne, et un
+   onglet DÉPOUILLEMENT qui calcule tout seul le classement pondéré.
+
+   INSTALLATION, une seule fois, trois minutes
+   1. sheets.new  →  renomme « CONSULTATION UNION ».
+   2. Extensions ▸ Apps Script. Efface tout, colle ce fichier, Enregistre.
+   3. Déployer ▸ Nouveau déploiement ▸ Application Web
+        Exécuter en tant que : Moi
+        Qui a accès          : Tout le monde      ← indispensable
+      Déployer, autoriser, copie l’URL qui finit par /exec
+   4. Dans index.html : CONFIG.endpoint = "cette URL"
+   5. Lance creerDepouillement() une fois.
+   =================================================================== */
+
+var DOMAINES = ["cours","lieux","argent","admin","vie","apres"];
+var LIBELLES = {cours:"Les cours et les profs", lieux:"Les locaux et le cadre",
+  argent:"L’argent", admin:"L’administration", vie:"L’ambiance entre nous",
+  apres:"L’après ESMT"};
+
+var ENTETES = ["Horodatage","Réf","Rang 1","Rang 2","Rang 3",
+  "Pts cours","Pts locaux","Pts argent","Pts admin","Pts ambiance","Pts après",
+  "Intensité n°1","Ce qui coince","Ce que disent les camarades","Année réussie si",
+  "NOM DE L’IDÉE","L’IDÉE PROPOSÉE",
+  "Engagement","Filière","Niveau","Prénom","Contact"];
+
+function doPost(e) {
+  var out = ContentService.createTextOutput().setMimeType(ContentService.MimeType.JSON);
+  try {
+    var d = JSON.parse(e.postData.contents);
+    var sh = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+    if (sh.getLastRow() === 0) {
+      sh.appendRow(ENTETES);
+      sh.getRange(1, 1, 1, ENTETES.length).setFontWeight("bold")
+        .setBackground("#241240").setFontColor("#F6EFE3");
+      sh.setFrozenRows(1);
+      sh.setColumnWidth(13, 320); sh.setColumnWidth(14, 300); sh.setColumnWidth(15, 300);
+      sh.setColumnWidth(16, 200); sh.setColumnWidth(17, 380);
+    }
+    var pts = d.points || {};
+    var ligne = [d.ts || new Date().toISOString(), d.ref || "",
+                 d.rang1 || "", d.rang2 || "", d.rang3 || ""];
+    DOMAINES.forEach(function (k) { ligne.push(pts[k] || 0); });
+    ligne.push(d.intensite || "", d.coince || "", d.camarades || "", d.reussite || "",
+               d.nomIdee || "", d.idee || "",
+               (d.engagement || []).join(" / "), d.filiere || "", d.niveau || "",
+               d.prenom || "", d.contact || "");
+    sh.appendRow(ligne);
+    return out.setContent(JSON.stringify({ ok: true, ref: d.ref || null }));
+  } catch (err) {
+    return out.setContent(JSON.stringify({ ok: false, erreur: String(err) }));
+  }
+}
+
+function doGet() {
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, service: "CONSULTATION UNION" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+/* L’onglet qui te donne tes axes. Il se recalcule à chaque réponse. */
+function creerDepouillement() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var src = ss.getSheets()[0].getName();
+  var s = ss.getSheetByName("DÉPOUILLEMENT") || ss.insertSheet("DÉPOUILLEMENT");
+  s.clear();
+
+  s.getRange("A1").setValue("CLASSEMENT PONDÉRÉ DES DOMAINES")
+    .setFontWeight("bold").setFontSize(13);
+  s.getRange("A2:D2").setValues([["Domaine","Points","Cité n°1","Score /100"]])
+    .setFontWeight("bold");
+  var cols = ["F","G","H","I","J","K"];   // colonnes de points dans la feuille source
+  for (var i = 0; i < DOMAINES.length; i++) {
+    var r = i + 3, c = cols[i];
+    s.getRange(r, 1).setValue(LIBELLES[DOMAINES[i]]);
+    s.getRange(r, 2).setFormula("=SUM('" + src + "'!" + c + "2:" + c + ")");
+    s.getRange(r, 3).setFormula("=COUNTIF('" + src + "'!C2:C,A" + r + ")");
+    s.getRange(r, 4).setFormula("=IFERROR(ROUND(B" + r + "/SUM($B$3:$B$8)*100,1),0)");
+  }
+  s.getRange("A10").setValue("Trie la colonne Points en décroissant : tes axes sont en haut.")
+    .setFontStyle("italic");
+
+  s.getRange("F1").setValue("PARTICIPATION").setFontWeight("bold").setFontSize(13);
+  s.getRange("F2").setValue("Réponses");
+  s.getRange("G2").setFormula("=COUNTA('" + src + "'!B2:B)");
+  s.getRange("F3").setValue("Contacts laissés");
+  s.getRange("G3").setFormula("=COUNTA('" + src + "'!V2:V)");
+  s.getRange("F4").setValue("Intensité moyenne du n°1");
+  s.getRange("G4").setFormula("=IFERROR(ROUND(AVERAGE('" + src + "'!L2:L),2),0)");
+  s.getRange("F5").setValue("Verbatims recueillis");
+  s.getRange("G5").setFormula("=COUNTA('" + src + "'!M2:M)+COUNTA('" + src + "'!N2:N)");
+
+  s.getRange("F7").setValue("PAR FILIÈRE").setFontWeight("bold").setFontSize(13);
+  s.getRange("F8").setFormula("=IFERROR(QUERY('" + src + "'!S2:S,\"select S, count(S) " +
+    "where S is not null group by S order by count(S) desc label count(S) 'Réponses'\"),\"\")");
+
+  s.getRange("A12").setValue("VERBATIMS LES PLUS FORTS (n°1 noté 4 ou 5)")
+    .setFontWeight("bold").setFontSize(13);
+  s.getRange("A13").setFormula("=IFERROR(FILTER({'" + src + "'!C2:C,'" + src + "'!L2:L," +
+    "'" + src + "'!M2:M}, '" + src + "'!L2:L>=4, '" + src + "'!M2:M<>\"\"),\"\")");
+
+  s.getRange("A28").setValue("LES IDÉES PROPOSÉES").setFontWeight("bold").setFontSize(13);
+  s.getRange("A29").setFormula("=IFERROR(FILTER({'" + src + "'!P2:P,'" + src + "'!Q2:Q," +
+    "'" + src + "'!U2:U,'" + src + "'!S2:S}, '" + src + "'!Q2:Q<>\"\"),\"\")");
+
+  s.getRange("A48").setValue("AMBASSADEURS ET VOLONTAIRES").setFontWeight("bold").setFontSize(13);
+  s.getRange("A49").setFormula("=IFERROR(FILTER({'" + src + "'!U2:U,'" + src + "'!V2:V," +
+    "'" + src + "'!S2:S}, REGEXMATCH('" + src + "'!R2:R,\"Ambassadeur|coup de main|com ou en design\")),\"\")");
+
+  s.setColumnWidth(1, 240); s.setColumnWidth(3, 110); s.setColumnWidth(4, 110);
+}
+
+================================================================ -->
+</body>
+</html>
