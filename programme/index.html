@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mission UNION — Votre voix, notre mission</title>
-<meta name="claude:search" content="Mission UNION : le programme de campagne de la liste UNION présenté comme une quête interactive en 3D. Le visiteur explore trois zones, récupère un fragment par proposition et termine par le serment porter, suivre, rendre compte. Monde bordeaux et argent, sons et voix off.">
+<meta name="claude:search" content="Mission UNION : le programme de campagne de la liste UNION présenté comme une quête interactive en 3D. Le visiteur explore trois zones, découvre une scène illustrée par proposition et termine par le serment porter, suivre, rendre compte. Monde bordeaux et argent, sons et voix off.">
 <meta name="description" content="Le programme de la liste UNION à l’ESMT Dakar, en mission : trois zones — le quotidien, l’avenir professionnel, la vie de l’école — 33 engagements et un serment : porter, suivre, rendre compte.">
 <meta name="theme-color" content="#16050b">
 <meta property="og:type" content="website">
@@ -51,15 +51,14 @@
     <div class="gate-em" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><linearGradient id="gs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6f1f2"/><stop offset=".55" stop-color="#bdb2b4"/><stop offset="1" stop-color="#eee8e9"/></linearGradient><radialGradient id="gb" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#7f1b37"/><stop offset="1" stop-color="#3e0a18"/></radialGradient></defs><circle cx="50" cy="50" r="47" fill="url(#gb)" stroke="url(#gs)" stroke-width="2.4"/><circle cx="50" cy="50" r="40.5" fill="none" stroke="#e9e3e4" stroke-opacity=".5" stroke-width=".6"/><path fill="url(#gs)" d="M27 28H43V34H40V55A7.5 7.5 0 0 0 55 55V34H52V28H68V34H64V55A16.5 16.5 0 0 1 31 55V34H27Z"/><path fill="url(#gs)" d="M73 14l2.2 5.1 5.5.5-4.2 3.6 1.3 5.4L73 25.8l-4.8 2.8 1.3-5.4-4.2-3.6 5.5-.5z"/></svg><i></i><i></i></div>
     <p class="gate-k">Liste UNION · ESMT Dakar · 2026 — 2027</p>
     <h1 class="gate-t" id="gate-t"><span>Mission</span> UNION</h1>
-    <p class="gate-sub" id="gate-sub">Trois zones. Trente-trois engagements. Un serment.</p>
-    <button class="gate-go" id="gate-go" type="button"><b>Commencer la mission</b><span>Avec le son · environ 20 secondes de briefing</span></button>
-    <div class="gate-alt"><button type="button" id="gate-mute">Sans le son</button><span aria-hidden="true">·</span><button type="button" id="gate-read">Lire directement le programme</button></div>
+    <p class="gate-sub" id="gate-sub">3 zones · 33 engagements · 1 serment</p>
+    <button class="gate-go" id="gate-go" type="button"><b>Commencer</b></button>
+    <div class="gate-alt"><button type="button" id="gate-read">Lire le programme</button></div>
   </div>
 </section>
 
 <!-- briefing : sous-titres de la voix off -->
 <p class="subtitle app-only" id="subtitle" aria-live="polite"></p>
-<button class="brief-skip app-only" id="brief-skip" type="button" hidden>Passer le briefing ›</button>
 
 <!-- HUD de mission -->
 <header class="hud app-only" id="hud">
@@ -71,11 +70,9 @@
 </header>
 <a class="objective app-only" id="objective" href="#quotidien"></a>
 
-<div class="strip app-only" id="strip"></div>
-<section class="dossier app-only" id="dossier" role="dialog" aria-modal="true" aria-label="Fragment" inert></section>
+<section class="dossier app-only" id="dossier" role="dialog" aria-modal="true" aria-label="Engagement" inert></section>
 <section class="oath app-only" id="oath" aria-live="polite"></section>
 <section class="journal app-only" id="journal" role="dialog" aria-modal="true" aria-label="Journal de mission" inert></section>
-<div class="cine app-only" id="cine" aria-hidden="true"></div>
 <div class="banner app-only" id="banner" role="status" aria-live="polite"></div>
 
 <main id="doc" aria-label="Le programme complet">
@@ -86,6 +83,7 @@
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="hs2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6f1f2"/><stop offset=".55" stop-color="#bdb2b4"/><stop offset="1" stop-color="#eee8e9"/></linearGradient><radialGradient id="hb2" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#7f1b37"/><stop offset="1" stop-color="#3e0a18"/></radialGradient><g id="gate-emblem"><circle cx="50" cy="50" r="47" fill="url(#hb2)" stroke="url(#hs2)" stroke-width="3.2"/><circle cx="50" cy="50" r="40.5" fill="none" stroke="#e9e3e4" stroke-opacity=".55" stroke-width=".8"/><path fill="url(#hs2)" d="M27 28H43V34H40V55A7.5 7.5 0 0 0 55 55V34H52V28H68V34H64V55A16.5 16.5 0 0 1 31 55V34H27Z"/><path fill="url(#hs2)" d="M73 14l2.2 5.1 5.5.5-4.2 3.6 1.3 5.4L73 25.8l-4.8 2.8 1.3-5.4-4.2-3.6 5.5-.5z"/></g></defs></svg>
 <script src="data.js"></script>
+<script src="frags.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

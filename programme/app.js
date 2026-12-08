@@ -1,6 +1,6 @@
 /* MISSION UNION — l'expérience
-   Le programme devient une quête : un briefing, trois zones à explorer
-   (les trois piliers), un fragment par proposition, un serment final
+   Le programme devient une quête simple : trois zones à explorer
+   (les trois piliers), une scène par proposition, un serment final
    (la méthode). Rien n'est verrouillé : tout reste accessible à tout
    moment, et le programme complet se lit d'un bloc (#programme).
    Tout le texte du programme vient de data.js. */
@@ -93,7 +93,7 @@
   var reduced = store.get("u-reduced") != null ? store.get("u-reduced") === "1" : window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var conn = navigator.connection || {};
   var low = ((navigator.hardwareConcurrency || 4) <= 4 && (navigator.deviceMemory || 4) <= 3) || !!conn.saveData;
-  var MEDIA = D.media || {};
+  var MEDIA = D.media || {}, FR = window.UNION_FRAGS || {};
   var world = null;
   var collected = {};
   (store.get("u-quest") || "").split(",").forEach(function (id) { if (id) collected[id] = 1; });
@@ -166,7 +166,7 @@
   };
 
   /* ================= écrans ================= */
-  var gate = $("#gate"), cine = $("#cine"), strip = $("#strip"), dos = $("#dossier"), journal = $("#journal"), doc = $("#doc"), banner = $("#banner"), tags = $("#tags");
+  var gate = $("#gate"), dos = $("#dossier"), journal = $("#journal"), doc = $("#doc"), banner = $("#banner"), tags = $("#tags");
 
   /* ---------- repères projetés : zones, fragments, jalons ---------- */
   var tagEls = {};
@@ -178,11 +178,6 @@
       a.setAttribute("aria-label", "Zone " + p.num + " — " + p.short);
       a.innerHTML = '<span class="med">' + arc(nDone(p.id) / propsOf(p.id).length) + "<b>" + p.num + '</b></span><span class="nm"><small>Zone ' + p.num + "</small>" + esc(p.short) + "</span>";
       tags.appendChild(a); tagEls[p.id] = a;
-    });
-    ALL.forEach(function (e) {
-      var a = document.createElement("a"); a.className = "ftag"; a.href = "#" + e.hash; a.tabIndex = -1; a.setAttribute("aria-hidden", "true");
-      a.innerHTML = "<b>" + esc(e.pr.n) + "</b><span>" + esc(e.pr.kicker) + "</span>";
-      tags.appendChild(a); tagEls["f:" + e.pr.id] = a;
     });
     D.method.steps.forEach(function (st, i) {
       var a = document.createElement("span"); a.className = "stag"; a.setAttribute("aria-hidden", "true"); a.innerHTML = "<b>" + (i + 1) + "</b>" + esc(st.title);
@@ -207,41 +202,25 @@
     var t = total(), N = ALL.length, c = 2 * Math.PI * 17;
     $("#ring-v").setAttribute("stroke-dasharray", (c * t / N).toFixed(1) + " " + c.toFixed(1));
     $("#ring-n").textContent = t; $("#ring-t").textContent = "/" + N;
-    $("#ring").setAttribute("aria-label", "Journal de mission — " + t + " fragments sur " + N);
+    $("#ring").setAttribute("aria-label", "Journal de mission — " + t + " engagements vus sur " + N);
     var obj = $("#objective"), next = null;
     for (var i = 0; i < D.pillars.length; i++) if (!zoneDone(D.pillars[i].id)) { next = D.pillars[i]; break; }
-    if (next) { obj.innerHTML = '<span class="ok">Objectif</span><b>' + (nDone(next.id) ? "Terminer" : "Explorer") + " la zone " + next.num + " — " + esc(next.short) + "</b><i>" + nDone(next.id) + "/" + propsOf(next.id).length + "</i>"; obj.href = "#" + next.id; }
+    if (next) { obj.innerHTML = '<span class="ok">' + (nDone(next.id) ? "Continuer" : "Commencer") + " · Zone " + next.num + "</span><b>" + esc(next.short) + "</b><i>" + nDone(next.id) + "/" + propsOf(next.id).length + "</i>"; obj.href = "#" + next.id; }
     else if (!oathDone) { obj.innerHTML = '<span class="ok">Objectif final</span><b>Prêter le serment : porter, suivre, rendre compte</b><i>✦</i>'; obj.href = "#serment"; }
     else { obj.innerHTML = '<span class="ok">Mission accomplie</span><b>Revoir le bilan de la mission</b><i>✦</i>'; obj.href = "#fin"; }
     if (world) { world.setCollected(Object.keys(collected)); world.setLit(oathDone ? 4 : zonesDone()); }
     D.pillars.forEach(function (p) { var a = tagEls[p.id]; if (!a) return; a.querySelector(".arc .v").setAttribute("stroke-dasharray", (2 * Math.PI * 27 * nDone(p.id) / propsOf(p.id).length).toFixed(1) + " 999"); a.classList.toggle("done", zoneDone(p.id)); });
-    ALL.forEach(function (e) { var a = tagEls["f:" + e.pr.id]; if (a) a.classList.toggle("done", !!collected[e.pr.id]); });
   }
 
   /* ---------- collecte d'un fragment ---------- */
-  function collect(e, fromEl) {
+  function collect(e) {
     if (collected[e.pr.id]) return;
     collected[e.pr.id] = 1; saveQuest();
     Snd.play("collect");
-    if (fromEl && !reduced) { // l'éclat vole jusqu'au compteur
-      var r0 = fromEl.getBoundingClientRect(), r1 = $("#ring").getBoundingClientRect();
-      for (var i = 0; i < 7; i++) (function (i) {
-        var s = document.createElement("i"); s.className = "spark"; document.body.appendChild(s);
-        var x = r0.left + r0.width / 2 + (Math.random() - 0.5) * 60, y = r0.top + r0.height / 2 + (Math.random() - 0.5) * 20;
-        s.style.left = x + "px"; s.style.top = y + "px";
-        requestAnimationFrame(function () { requestAnimationFrame(function () {
-          s.style.transition = "transform " + (0.7 + i * 0.06) + "s cubic-bezier(.5,0,.2,1), opacity .3s " + (0.6 + i * 0.06) + "s";
-          s.style.transform = "translate(" + (r1.left + r1.width / 2 - x) + "px," + (r1.top + r1.height / 2 - y) + "px) scale(.4)"; s.style.opacity = "0";
-        }); });
-        setTimeout(function () { s.remove(); }, 1600);
-      })(i);
-      setTimeout(function () { var r = $("#ring"); r.classList.remove("bump"); void r.offsetWidth; r.classList.add("bump"); }, 750);
-    }
+    var r = $("#ring"); r.classList.remove("bump"); void r.offsetWidth; r.classList.add("bump");
+    var seg = dos.querySelector(".sy-bars .cur"); if (seg) seg.classList.add("done");
     updateHud();
-    var n = $("#dos-got"); if (n) { n.classList.add("got"); n.innerHTML = "<span>✦</span> Fragment récupéré · " + total() + "/" + ALL.length; }
-    var st = strip.querySelector('.st-node.cur'); if (st) st.classList.add("done");
-    var sc = strip.querySelector(".st-count b"); if (sc) sc.textContent = nDone(e.p.id);
-    if (zoneDone(e.p.id)) setTimeout(function () { showBanner("Zone " + e.p.num + " sécurisée", e.p.short + " · " + propsOf(e.p.id).length + " fragments récupérés", "complete"); }, reduced ? 0 : 900);
+    if (zoneDone(e.p.id)) setTimeout(function () { showBanner("Zone " + e.p.num + " terminée", e.p.short + " · " + propsOf(e.p.id).length + " engagements", "complete"); }, reduced ? 0 : 500);
   }
   var bannerT;
   function showBanner(title, sub, sfx) {
@@ -250,103 +229,83 @@
     clearTimeout(bannerT); bannerT = setTimeout(function () { banner.classList.remove("show"); }, 3400);
   }
 
-  /* ---------- la bande de zone : le chemin des fragments ---------- */
-  function renderStrip(p, activeId) {
-    var list = propsOf(p.id), h = "";
-    h += '<div class="st-head"><a class="st-zone" href="#' + p.id + '-briefing"><span class="st-num">' + p.num + '</span><span><small>Zone ' + p.num + " · " + esc(p.rank) + "</small><b>" + esc(p.short) + '</b></span></a><span class="st-count"><b>' + nDone(p.id) + "</b>/" + list.length + "</span></div>";
-    h += '<div class="st-path" id="st-path"><ol>';
-    h += '<li class="st-node brief' + (activeId === "briefing" ? " cur" : "") + '"><a href="#' + p.id + '-briefing"><i>✦</i><span>Briefing</span></a></li>';
-    var fam = null;
-    list.forEach(function (e) {
-      if (e.f !== fam) { fam = e.f; h += '<li class="st-fam" aria-hidden="true"><span>' + (fam.letter ? fam.letter + " · " : "") + esc(fam.title) + "</span></li>"; }
-      h += '<li class="st-node' + (collected[e.pr.id] ? " done" : "") + (activeId === e.pr.id ? " cur" : "") + '"><a href="#' + e.hash + '"><i>' + esc(e.pr.n) + "</i><span>" + esc(e.pr.title) + "</span></a></li>";
+  /* ---------- la story : une proposition = une scène, ses mots épinglés sur l'image ---------- */
+  function markWords(text, pins, a) { // surligne dans la phrase les mots repris par un repère de l'image
+    var out = esc(text);
+    pins.forEach(function (pn, k) {
+      if (pn.a !== a) return;
+      var low = out.toLowerCase(), w = esc(pn.w).toLowerCase(), i = low.indexOf(w);
+      if (i >= 0) out = out.slice(0, i) + '<mark class="kw" data-k="' + k + '">' + out.slice(i, i + w.length) + "</mark>" + out.slice(i + w.length);
     });
-    var nx = D.pillars[D.pillars.indexOf(p) + 1];
-    h += '<li class="st-node next"><a href="' + (nx ? "#" + nx.id : "#serment") + '"><i>›</i><span>' + (nx ? "Zone " + nx.num + " · " + esc(nx.short) : "Le serment") + "</span></a></li></ol></div>";
-    strip.innerHTML = h;
-    var cur = strip.querySelector(".cur") || strip.querySelector(".st-node:not(.done):not(.brief)");
-    if (cur) { var path = $("#st-path"); path.scrollLeft = Math.max(0, cur.offsetLeft - path.clientWidth / 2 + cur.offsetWidth / 2); }
+    return out;
   }
-
-  /* ---------- le dossier : un fragment révélé comme une pièce de mission ---------- */
-  function mediaBg(key) {
-    var md = MEDIA[key]; if (!md) return "";
-    return md.video && !reduced && !conn.saveData
-      ? '<video class="dos-bg" src="' + md.video + '" poster="' + md.image + '" muted playsinline loop autoplay preload="auto" aria-hidden="true"></video>'
-      : '<img class="dos-bg" src="' + md.image + '" alt="" aria-hidden="true">';
-  }
-  function words(t) { return esc(t).split(" ").map(function (w) { return '<span class="wd"><span>' + w + "</span></span>"; }).join(" "); }
-  function lines(arr) { return arr.map(function (a) { return '<li class="rv">' + esc(a) + "</li>"; }).join(""); }
-  function dossierProp(i) {
-    var e = ALL[i], p = e.p, f = e.f, pr = e.pr, list = propsOf(p.id), h = "";
-    h += mediaBg(p.id) + '<div class="dos-shade"></div><div class="dos-in" id="dos-in"><div class="dos-col">';
-    h += '<div class="dos-top rv"><span class="dos-no">Fragment <b>' + esc(pr.n) + "</b><i>" + (e.k + 1) + " / " + list.length + '</i></span><span class="dos-zone">Zone ' + p.num + " · " + esc(f.title) + "</span></div>";
-    h += '<p class="dos-kick rv">' + esc(pr.kicker) + '</p><h2 class="dos-title" tabindex="-1">' + words(pr.title) + "</h2>";
-    h += '<div class="seals">' + (pr.nature || []).map(function (n, k) { return '<span class="seal' + (k ? " s2" : "") + '">' + esc(n) + "</span>"; }).join("") + "</div>";
-    h += '<section class="dos-sec"><h3 class="rv">Ce que nous ferons</h3><ol class="acts">' + lines(pr.actions) + "</ol></section>";
-    if (pr.list) h += '<section class="dos-sec"><h3 class="rv">' + esc(pr.list.title) + '</h3><ul class="roster">' + lines(pr.list.items) + "</ul></section>";
-    if (f.id === "clubs" && f.note) h += '<p class="dos-note rv">' + esc(f.note) + "</p>";
-    if (pr.objective) h += '<blockquote class="dos-quote rv"><small>Objectif</small>' + esc(pr.objective) + "</blockquote>";
-    if (pr.rhythm) h += '<p class="dos-line rv"><small>Rythme</small>' + esc(pr.rhythm) + "</p>";
+  function storyHTML(i) {
+    var e = ALL[i], p = e.p, f = e.f, pr = e.pr, list = propsOf(p.id), fr = FR[pr.id] || { pins: [] }, pins = fr.pins, h = "";
+    h += '<div class="sy"><header class="sy-top"><div class="sy-bars" aria-hidden="true">' + list.map(function (x) {
+      return '<i class="' + (collected[x.pr.id] ? "done" : "") + (x === e ? " cur" : "") + '"></i>'; }).join("") + "</div>";
+    h += '<div class="sy-hd"><span class="sy-zone"><b>' + p.num + "</b>" + esc(p.short) + '</span><span class="sy-n">' + (e.k + 1) + "/" + list.length + '</span><a class="sy-x" href="#mission" aria-label="Retour à la carte">✕</a></div></header>';
+    h += '<div class="sy-scroll" id="sy-scroll"><figure class="sy-fig"><div class="sy-kb"><img src="media/f/' + pr.id + '.jpg" alt="Illustration : ' + esc(pr.title) + '" decoding="async">';
+    h += pins.map(function (pn, k) { return '<button class="pin" type="button" data-k="' + k + '" data-x="' + pn.x + '" data-y="' + pn.y + '" style="--d:' + (0.45 + k * 0.32).toFixed(2) + 's"><i></i><span>' + esc(pn.w) + "</span></button>"; }).join("");
+    h += '</div><figcaption>Illustration conceptuelle</figcaption></figure><div class="sy-txt">';
+    h += '<p class="sy-k">' + esc(pr.kicker) + " · " + esc(f.title) + '</p><h2 class="sy-t" tabindex="-1">' + esc(pr.title) + "</h2>";
+    var single = pr.actions.length === 1 && norm(pr.actions[0]).indexOf(norm(pr.title).slice(0, 12)) === 0;
+    if (single && pins.length && !(pr.actions[0].length > pr.title.length + 2)) h += '<p class="sy-words">' + pins.map(function (pn, k) { return '<mark class="kw" data-k="' + k + '">' + esc(pn.w) + "</mark>"; }).join(" ") + "</p>";
+    if (!single || pr.actions[0].length > pr.title.length + 2) h += '<ol class="sy-acts">' + pr.actions.map(function (a, k) { return "<li>" + markWords(a, pins, k) + "</li>"; }).join("") + "</ol>";
+    if (pr.list) h += '<p class="sy-x2"><b>' + esc(pr.list.title) + "</b> " + pr.list.items.map(esc).join(" · ") + "</p>";
+    if (f.id === "clubs" && f.note) h += '<p class="sy-x2">' + esc(f.note) + "</p>";
+    if (pr.objective) h += '<p class="sy-x2"><b>Objectif</b> ' + esc(pr.objective) + "</p>";
+    if (pr.rhythm) h += '<p class="sy-x2"><b>Rythme</b> ' + esc(pr.rhythm) + "</p>";
     var conds = (pr.conditions || []).slice(); if (f.condition) conds.push(f.condition);
-    conds.forEach(function (c) { h += '<p class="dos-cond rv"><small>Condition</small>' + esc(c) + "</p>"; });
-    if (pr.actors && pr.actors.length) h += '<p class="dos-line rv"><small>Acteurs concernés</small>' + pr.actors.map(esc).join('<i class="dot">·</i>') + "</p>";
-    h += '<p class="dos-line dos-follow rv"><small>Suivi</small>' + esc(D.followUp) + ' <a href="#serment">Le serment ›</a></p>';
-    h += '<p class="dos-legal rv">Ce que le programme annonce. Aucune proposition n’est présentée comme déjà réalisée.</p>';
-    var pv = ALL[i - 1], nx = ALL[i + 1];
-    h += '<div class="dos-got rv' + (collected[pr.id] ? " got" : "") + '" id="dos-got">' + (collected[pr.id] ? "<span>✦</span> Fragment déjà récupéré" : "<span>✦</span> Récupération du fragment…") + "</div>";
-    h += '<nav class="dos-nav rv"><a class="dn-prev" href="' + (pv ? "#" + pv.hash : "#" + p.id) + '" aria-label="Fragment précédent">‹</a>' +
-      '<a class="dn-map" href="#' + p.id + '">Zone ' + p.num + "</a>" +
-      '<a class="dn-next" href="' + (nx ? "#" + nx.hash : "#serment") + '"><small>' + (nx ? (nx.p === p ? "Fragment suivant" : "Zone " + nx.p.num) : "Objectif final") + "</small><span>" + esc(nx ? nx.pr.title : "Le serment") + "</span></a></nav></div></div>";
+    conds.forEach(function (c) { h += '<p class="sy-x2 cond"><b>Condition</b> ' + esc(c) + "</p>"; });
+    if (pr.actors && pr.actors.length) h += '<p class="sy-x2"><b>Avec</b> ' + pr.actors.map(esc).join(" · ") + "</p>";
+    h += '<p class="sy-legal">' + chips(pr.nature) + " Ce que le programme annonce, pas une réalisation.</p></div></div>";
+    var pv = ALL[i - 1], nx = ALL[i + 1], last = !nx || nx.p !== p;
+    h += '<nav class="sy-nav">' + (pv ? '<a class="sy-prev" href="#' + pv.hash + '" aria-label="Précédent">‹</a>' : '<span class="sy-prev" aria-hidden="true"></span>') +
+      '<a class="sy-next" href="' + (nx ? "#" + nx.hash : "#serment") + '">' + (last ? (nx ? "Zone " + nx.p.num + " ›" : "Le serment ›") : "Suivant ›") + "</a></nav></div>";
     return h;
   }
-  function dossierBrief(p) {
-    var h = mediaBg(p.id) + '<div class="dos-shade"></div><div class="dos-in" id="dos-in"><div class="dos-col">';
-    h += '<div class="dos-top rv"><span class="dos-no">Briefing · Zone <b>' + p.num + "</b></span><span class=\"dos-zone\">" + esc(p.rank) + "</span></div>";
-    h += '<p class="dos-kick rv">' + esc(p.monument) + ' · illustration conceptuelle</p><h2 class="dos-title" tabindex="-1">' + words(p.title) + "</h2>";
-    h += '<blockquote class="dos-quote big rv">' + esc(p.motto) + "</blockquote>";
-    h += '<p class="dos-line rv"><small>Le terrain</small>' + esc(p.lede) + "</p>";
-    if (p.statement) h += '<p class="dos-line rv"><small>Notre position</small>' + esc(p.statement) + "</p>";
-    if (p.objective) h += '<blockquote class="dos-quote rv"><small>Objectif</small>' + esc(p.objective) + "</blockquote>";
-    if (p.figures && p.figures.length) h += '<div class="intel rv">' + p.figures.map(function (f) { return '<div><b data-n="' + f.n + '">' + (reduced ? f.n : 0) + "</b><span>" + esc(f.label) + "</span></div>"; }).join("") + "</div>";
-    h += '<section class="dos-sec"><h3 class="rv">Les fragments de la zone</h3><ol class="brief-list">' + propsOf(p.id).map(function (e) {
-      return '<li class="rv' + (collected[e.pr.id] ? " done" : "") + '"><a href="#' + e.hash + '"><i>' + esc(e.pr.n) + "</i><span>" + esc(e.pr.title) + "</span></a></li>";
-    }).join("") + "</ol></section>";
-    var first = propsOf(p.id).filter(function (e) { return !collected[e.pr.id]; })[0] || propsOf(p.id)[0];
-    h += '<nav class="dos-nav np rv"><a class="dn-map" href="#' + p.id + '">Zone ' + p.num + '</a><a class="dn-next" href="#' + first.hash + '"><small>Commencer</small><span>' + esc(first.pr.title) + "</span></a></nav></div></div>";
-    return h;
-  }
-  function openDossier(html, onRevealed) {
-    var was = dos.classList.contains("open");
-    dos.innerHTML = '<button class="dos-x" type="button" aria-label="Fermer">✕</button>' + html;
-    dos.classList.remove("go", "revealed"); dos.classList.add("open"); dos.removeAttribute("inert"); body.classList.add("dossier-open");
-    if (!was) Snd.play("whoosh");
-    dos.querySelector(".dos-x").addEventListener("click", function () { var r = parse(); location.hash = r.pillar ? r.pillar.id : "mission"; });
-    var t = dos.querySelector(".dos-title"); setTimeout(function () { if (t) t.focus({ preventScroll: true }); }, 50);
-    var inner = dos.querySelector("#dos-in"); inner.scrollTop = 0;
-    var ws = $$(".wd > span", dos), seals = $$(".seal", dos), rvs = $$(".rv", dos), my = seq;
-    if (reduced) { dos.classList.add("go", "revealed"); seals.forEach(function (s) { s.classList.add("in"); }); runCounters(dos); if (onRevealed) onRevealed(); return; }
-    // séquence : titre mot par mot, sceaux tamponnés, lignes qui s'impriment
-    ws.forEach(function (w, i) { w.style.transitionDelay = (0.12 + i * 0.05) + "s"; });
-    var t0 = 0.3 + ws.length * 0.05, t1 = t0 + 0.35 + seals.length * 0.32, n = 0;
-    rvs.forEach(function (el) {
-      var top = el.classList.contains("dos-top") || el.classList.contains("dos-kick");
-      var d = top ? 0.05 : t1 + Math.min(n++, 16) * 0.085;
-      el.style.transitionDelay = d + "s";
-      if (el.tagName === "LI" && n < 18) later(function () { Snd.play("tick"); }, d * 1000 + 40);
+  function placePins() {
+    var fig = dos.querySelector(".sy-fig"); if (!fig) return;
+    var W = fig.clientWidth, H = fig.clientHeight, S = Math.max(W, H), x0 = (W - S) / 2, y0 = (H - S) / 2;
+    $$(".pin", fig).forEach(function (b) {
+      var x = x0 + (+b.dataset.x) * S, y = y0 + (+b.dataset.y) * S, ok = x > 10 && x < W - 10 && y > 10 && y < H - 10;
+      b.style.left = x + "px"; b.style.top = y + "px"; b.hidden = !ok;
+      b.classList.toggle("flip", x > W * 0.6); b.classList.remove("dot");
     });
+    var boxes = []; // étiquettes qui se chevauchent : on garde le point, l'étiquette s'affiche au toucher
+    $$(".pin:not([hidden]) span", fig).forEach(function (sp) {
+      var b = sp.parentNode, x = parseFloat(b.style.left), y = parseFloat(b.style.top), w = sp.offsetWidth + 20, hh = sp.offsetHeight;
+      var r = b.classList.contains("flip") ? { left: x - w, right: x, top: y - hh / 2, bottom: y + hh / 2 } : { left: x, right: x + w, top: y - hh / 2, bottom: y + hh / 2 }, hit = boxes.some(function (o) { return r.left < o.right + 4 && r.right > o.left - 4 && r.top < o.bottom + 3 && r.bottom > o.top - 3; });
+      if (hit) sp.parentNode.classList.add("dot"); else boxes.push(r);
+    });
+  }
+  window.addEventListener("resize", placePins);
+  function openStory(i) {
+    var e = ALL[i], was = dos.classList.contains("open"), my = seq;
+    dos.innerHTML = storyHTML(i);
+    dos.classList.remove("go"); dos.classList.add("open"); dos.removeAttribute("inert"); body.classList.add("dossier-open");
+    if (!was) Snd.play("open", { vol: 0.5 }); else Snd.play("whoosh", { vol: 0.35 });
+    placePins();
+    var img = dos.querySelector(".sy-fig img"); if (img && !img.complete) img.addEventListener("load", placePins);
     requestAnimationFrame(function () { requestAnimationFrame(function () { dos.classList.add("go"); }); });
-    Snd.play("reveal", { delay: 0.1 });
-    seals.forEach(function (s, i) { later(function () { s.classList.add("in"); Snd.play("stamp", { vol: i ? 0.6 : 1, rate: i ? 1.1 : 1 }); dos.classList.remove("shake"); void dos.offsetWidth; dos.classList.add("shake"); }, (t0 + 0.15 + i * 0.32) * 1000); });
-    var done = false;
-    function finish() { if (done) return; done = true; $$(".seal", dos).forEach(function (s) { s.classList.add("in"); }); $$(".rv,.wd>span", dos).forEach(function (el) { el.style.transitionDelay = "0s"; }); dos.classList.add("revealed"); runCounters(dos); if (onRevealed && my === seq) onRevealed(); }
-    later(finish, (t1 + 0.6) * 1000);
-    inner.addEventListener("pointerdown", function (ev) { if (!ev.target.closest("a,button")) finish(); }, { once: true });
+    $$(".pin", dos).forEach(function (b, k) { later(function () { Snd.play("tick"); }, 450 + k * 320); });
+    var t = dos.querySelector(".sy-t"); setTimeout(function () { if (t) t.focus({ preventScroll: true }); }, 60);
+    function flash(k) {
+      $$('[data-k="' + k + '"]', dos).forEach(function (el) { el.classList.remove("hit"); void el.offsetWidth; el.classList.add("hit"); });
+      Snd.play("tap");
+    }
+    $$(".pin, .kw", dos).forEach(function (el) { el.addEventListener("click", function () {
+      var pn = dos.querySelector('.pin[data-k="' + el.dataset.k + '"]');
+      $$(".pin.show", dos).forEach(function (o) { if (o !== pn) o.classList.remove("show"); });
+      if (pn) pn.classList.add("show");
+      flash(el.dataset.k);
+    }); });
+    later(function () { if (my === seq) collect(e); }, 1300);
   }
   function closeDossier() {
     if (!dos.classList.contains("open")) return;
-    dos.classList.remove("open", "go", "revealed"); dos.setAttribute("inert", ""); body.classList.remove("dossier-open");
-    $$("video", dos).forEach(function (v) { v.pause(); }); setTimeout(function () { if (!dos.classList.contains("open")) dos.innerHTML = ""; }, 500);
+    dos.classList.remove("open", "go"); dos.setAttribute("inert", ""); body.classList.remove("dossier-open");
+    setTimeout(function () { if (!dos.classList.contains("open")) dos.innerHTML = ""; }, 400);
   }
   function runCounters(root) {
     var els = $$("[data-n]", root); if (!els.length) return;
@@ -355,55 +314,20 @@
     (function tick(now) { var k = Math.min(1, (now - t0) / 1000), e = 1 - Math.pow(1 - k, 3); els.forEach(function (el) { el.textContent = Math.round(+el.dataset.n * e); }); if (k < 1) requestAnimationFrame(tick); })(t0);
   }
 
-  /* ---------- cinématiques ---------- */
-  function cinematic(html, ms, sfx) {
-    if (reduced) return;
-    cine.innerHTML = '<div class="cn-bar t"></div><div class="cn-bar b"></div><div class="cn-in">' + html + '</div><button class="cn-skip" type="button">Passer ›</button>';
-    cine.classList.remove("show", "out"); void cine.offsetWidth; cine.classList.add("show"); body.classList.add("cine-on");
-    (sfx || []).forEach(function (s) { later(function () { Snd.play(s[0], s[2]); }, s[1]); });
-    var ended = false;
-    function end() { if (ended) return; ended = true; cine.classList.add("out"); body.classList.remove("cine-on"); setTimeout(function () { cine.classList.remove("show", "out"); cine.innerHTML = ""; }, 600); }
-    cine.querySelector(".cn-skip").addEventListener("click", end); cine.addEventListener("pointerdown", end, { once: true });
-    setTimeout(end, ms);
-  }
-  function zoneTitle(p) {
-    cinematic('<span class="cn-num">' + p.num + '</span><span class="cn-k">Zone ' + p.num + " · " + esc(p.rank) + '</span><b class="cn-t">' + esc(p.short) + '</b><i class="cn-m">' + esc(p.motto) + "</i>",
-      2900, [["travel", 0], ["impact", 650]]);
-  }
-
-  /* ---------- briefing d'ouverture ---------- */
-  var BRIEF = [
-    { a: "narr-0", t: "ESMT Dakar. Année universitaire 2026 — 2027.", ms: 5400 },
-    { a: "narr-1", t: "Une école. Des voix qui attendent d’être portées.", ms: 3700 },
-    { a: "narr-2", t: "Votre mission : explorer les trois piliers du programme UNION… et vérifier chaque engagement.", ms: 6200 },
-    { a: "narr-3", t: "Porter. Suivre. Rendre compte. La mission commence.", ms: 4000 }
-  ];
-  var briefing = false;
-  function startMission(withSound) {
+  /* ---------- ouverture : une phrase, et on joue ---------- */
+  function start(withSound) {
     Snd.set(withSound);
-    gate.classList.add("out"); setTimeout(function () { gate.hidden = true; }, 900);
-    store.set("u-briefed", "1");
+    gate.classList.add("out"); setTimeout(function () { gate.hidden = true; }, 700);
     if (world) world.startBuild();
-    if (reduced) { endBriefing(); return; }
-    briefing = true; body.classList.add("briefing");
-    setTimeout(function () { Snd.play("stone", { vol: 0.8 }); }, 900);
-    setTimeout(function () { Snd.play("impact", { vol: 0.55 }); }, 2000);
-    var sub = $("#subtitle"), i = 0;
-    $("#brief-skip").hidden = false;
-    function next() {
-      if (!briefing) return;
-      if (i >= BRIEF.length) { endBriefing(); return; }
-      var L = BRIEF[i++]; sub.classList.remove("in"); void sub.offsetWidth; sub.textContent = L.t; sub.classList.add("in");
-      var ms = Snd.voice(L.a, L.ms); setTimeout(next, ms + 650);
-    }
-    setTimeout(next, 1100);
-  }
-  function endBriefing() {
-    briefing = false; body.classList.remove("briefing"); $("#subtitle").classList.remove("in"); $("#brief-skip").hidden = true;
-    if (body.classList.contains("hud-on")) return;
-    body.classList.add("hud-on"); Snd.duck(false);
+    body.classList.add("hud-on");
     route();
-    setTimeout(function () { $("#objective").classList.add("pulse"); }, 700);
+    if (!store.get("u-briefed") && !reduced) {
+      var sub = $("#subtitle");
+      setTimeout(function () { sub.textContent = "Porter. Suivre. Rendre compte. La mission commence."; sub.classList.add("in"); Snd.voice("narr-3", 0); Snd.play("impact", { vol: 0.5 }); }, 900);
+      setTimeout(function () { sub.classList.remove("in"); }, 5200);
+    }
+    store.set("u-briefed", "1");
+    setTimeout(function () { $("#objective").classList.add("pulse"); }, 1500);
   }
 
   /* ================= routage (hash simple : #quotidien, #quotidien-restaurant, #serment…) ================= */
@@ -414,7 +338,6 @@
     if (h === "programme" || h === "journal" || h === "serment" || h === "fin") return { view: h };
     var i = h.indexOf("-"), pid = i < 0 ? h : h.slice(0, i), rest = i < 0 ? "" : h.slice(i + 1), p = pillarOf(pid);
     if (!p) return { view: "map" };
-    if (rest === "briefing") return { view: "brief", pillar: p };
     var e = entryOf(h);
     return e >= 0 ? { view: "frag", pillar: p, idx: e } : { view: "zone", pillar: p };
   }
@@ -424,28 +347,20 @@
     var r = parse(); seq++;
     if (r.view !== "doc" && r.view !== "programme") { body.classList.remove("mode-doc"); if (world) world.setPaused(false); }
     if (r.view !== "journal") closeJournal();
-    if (r.view !== "frag" && r.view !== "brief") closeDossier();
+    if (r.view !== "frag") closeDossier();
     if (r.view !== "serment" && r.view !== "fin") { body.classList.remove("in-oath"); $("#oath").classList.remove("go", "fin"); }
-    body.classList.toggle("in-zone", r.view === "zone" || r.view === "frag" || r.view === "brief");
+    body.classList.toggle("in-zone", r.view === "frag");
 
     if (r.view === "map") {
       if (world) world.overview("none");
       document.title = "Mission UNION — Votre voix, notre mission";
-    } else if (r.view === "zone") {
-      var p = r.pillar; renderStrip(p, null);
-      if (world) world.focus(p.id, "strip");
-      if (!last.pillar || last.pillar !== p) zoneTitle(p); else Snd.play("whoosh", { vol: 0.5 });
-      document.title = "Zone " + p.num + " · " + p.short + " — Mission UNION";
-    } else if (r.view === "brief") {
-      renderStrip(r.pillar, "briefing");
-      if (world) world.focus(r.pillar.id, "dossier");
-      openDossier(dossierBrief(r.pillar));
-      document.title = "Briefing zone " + r.pillar.num + " — Mission UNION";
+    } else if (r.view === "zone") { // une zone s'ouvre sur sa première proposition non vue
+      var list = propsOf(r.pillar.id), first = list.filter(function (x) { return !collected[x.pr.id]; })[0] || list[0];
+      location.replace("#" + first.hash); return;
     } else if (r.view === "frag") {
-      var e = ALL[r.idx]; renderStrip(e.p, e.pr.id);
-      if (world) world.fragment(e.p.id, e.pr.id, "dossier");
-      if (last.view !== "frag") Snd.play("open", { vol: 0.5 });
-      openDossier(dossierProp(r.idx), function () { collect(e, $("#dos-got")); });
+      var e = ALL[r.idx];
+      if (world) world.focus(e.p.id, "none");
+      openStory(r.idx);
       document.title = e.pr.title + " — Mission UNION";
     } else if (r.view === "serment") {
       oath();
@@ -474,7 +389,7 @@
       '<div class="o-cta"><a class="btn" href="#fin">Sceller la mission</a><a class="btn ghost" href="#mission">Retour à la carte</a></div></div>';
     var o = $("#oath"); o.innerHTML = h; o.classList.remove("go", "fin"); void o.offsetWidth; o.classList.add("go");
     Snd.play("seal", { delay: 0.2 });
-    $$(".o-steps li", o).forEach(function (li, i) { later(function () { Snd.play("stamp", { vol: 0.6, rate: 0.9 + i * 0.05 }); }, 2300 + i * 450); });
+    $$(".o-steps li", o).forEach(function (li, i) { later(function () { Snd.play("stamp", { vol: 0.6, rate: 0.9 + i * 0.05 }); }, 700 + i * 150); });
     document.title = "Le serment — Mission UNION";
   }
   function finale() {
@@ -485,8 +400,8 @@
     var h = '<div class="fin-in">' + emblem("fin-em", "finem") +
       '<span class="o-k">' + (full ? "Mission accomplie" : "Mission scellée") + "</span>" +
       '<p class="fin-t">' + esc(D.meta.slogan) + "</p>" +
-      '<div class="fin-stats"><div><b data-n="' + t + '">0</b><span>fragments sur ' + N + '</span></div><div><b data-n="' + zonesDone() + '">0</b><span>zones sécurisées sur 3</span></div><div><b>✦</b><span>serment prêté</span></div></div>' +
-      (full ? "" : '<p class="fin-more">Il reste ' + (N - t) + " fragment" + (N - t > 1 ? "s" : "") + ' à découvrir : le <a href="#journal">journal de mission</a> les liste tous.</p>') +
+      '<div class="fin-stats"><div><b data-n="' + t + '">0</b><span>engagements vus sur ' + N + '</span></div><div><b data-n="' + zonesDone() + '">0</b><span>zones terminées sur 3</span></div><div><b>✦</b><span>serment prêté</span></div></div>' +
+      (full ? "" : '<p class="fin-more">Il reste ' + (N - t) + " engagement" + (N - t > 1 ? "s" : "") + ' à découvrir dans le <a href="#journal">journal</a>.</p>') +
       '<p class="fin-m">' + esc(D.meta.motto.join(" · ")) + "</p>" +
       '<div class="o-cta"><a class="btn" href="#programme">Lire le programme complet</a><button class="btn ghost" type="button" id="share">Partager la mission</button><a class="btn ghost" href="#mission">Revenir à la carte</a></div></div>';
     var o = $("#oath"); o.innerHTML = h; o.classList.remove("go"); void o.offsetWidth; o.classList.add("go", "fin");
@@ -502,12 +417,12 @@
 
   /* ---------- journal de mission : sommaire, recherche, réglages ---------- */
   function openJournal() {
-    var h = '<div class="jn-in"><header class="jn-head"><div><span class="o-k">Journal de mission</span><b>' + total() + " / " + ALL.length + ' fragments</b></div><a class="jn-x" href="#mission" aria-label="Fermer le journal">✕</a></header>' +
+    var h = '<div class="jn-in"><header class="jn-head"><div><span class="o-k">Journal de mission</span><b>' + total() + " / " + ALL.length + ' engagements vus</b></div><a class="jn-x" href="#mission" aria-label="Fermer le journal">✕</a></header>' +
       '<label class="jn-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="q" type="search" placeholder="Restaurant, stage, sport, logement…" autocomplete="off" aria-label="Chercher une proposition"></label>' +
       '<ul class="jn-results" id="results" aria-live="polite"></ul><div id="jn-list">';
     D.pillars.forEach(function (p) {
       h += '<section class="jn-zone"><a class="jn-zh" href="#' + p.id + '"><span class="jn-num">' + p.num + "</span><span><small>Zone " + p.num + "</small>" + esc(p.title) + "</span><em>" + nDone(p.id) + "/" + propsOf(p.id).length + "</em></a><ol>";
-      propsOf(p.id).forEach(function (e) { h += '<li class="' + (collected[e.pr.id] ? "done" : "") + '"><a href="#' + e.hash + '"><i>' + esc(e.pr.n) + "</i><span>" + esc(e.pr.title) + "</span></a></li>"; });
+      propsOf(p.id).forEach(function (e) { h += '<li class="' + (collected[e.pr.id] ? "done" : "") + '"><a href="#' + e.hash + '"><img src="media/f/' + e.pr.id + '-t.jpg" alt="" loading="lazy"><span>' + esc(e.pr.title) + "</span></a></li>"; });
       h += "</ol></section>";
     });
     h += '<section class="jn-zone"><a class="jn-zh" href="#serment"><span class="jn-num">✦</span><span><small>Objectif final</small>Le serment : ' + esc(D.method.title) + "</span><em>" + (oathDone ? "✦" : "") + "</em></a></section></div>" +
@@ -533,7 +448,7 @@
     if (!terms.length) { res.innerHTML = ""; return; }
     var hits = IDX.filter(function (e) { return terms.every(function (t) { return e.hay.indexOf(t) >= 0; }); });
     res.innerHTML = hits.length ? hits.map(function (e) { return '<li><a href="' + e.href + '"><small>' + esc(e.kick) + "</small>" + esc(e.title) + "</a></li>"; }).join("")
-      : '<li class="none">Aucun fragment ne correspond. Essayez « stage », « sport », « restaurant ».</li>';
+      : '<li class="none">Aucun engagement ne correspond. Essayez « stage », « sport », « restaurant ».</li>';
   }
 
   /* ---------- mode Programme (le document complet) ---------- */
@@ -548,9 +463,9 @@
   function bindSound(root) { $$(".snd-btn", root).forEach(function (b) { b.onclick = function () { Snd.set(!Snd.on); if (Snd.on) Snd.play("tap"); }; b.setAttribute("aria-pressed", Snd.on ? "true" : "false"); b.classList.toggle("on", Snd.on); }); }
   function applyReduced() { body.classList.toggle("reduced", reduced); if (world) world.setReduced(reduced); }
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") { if (briefing) endBriefing(); else if (dos.classList.contains("open") || journal.classList.contains("open")) { var r = parse(); location.hash = r.pillar ? r.pillar.id : "mission"; } }
+    if (e.key === "Escape" && (dos.classList.contains("open") || journal.classList.contains("open"))) location.hash = "mission";
     if (dos.classList.contains("open") && !/input/i.test(document.activeElement.tagName)) {
-      var a = e.key === "ArrowRight" ? dos.querySelector(".dn-next") : e.key === "ArrowLeft" ? dos.querySelector(".dn-prev") : null;
+      var a = e.key === "ArrowRight" ? dos.querySelector(".sy-next") : e.key === "ArrowLeft" ? dos.querySelector("a.sy-prev") : null;
       if (a) location.hash = a.getAttribute("href");
     }
   });
@@ -559,7 +474,7 @@
     dos.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
     dos.addEventListener("touchend", function (e) {
       if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
-      if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) { var a = dos.querySelector(dx < 0 ? ".dn-next" : ".dn-prev"); if (a) location.hash = a.getAttribute("href"); }
+      if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) { var a = dos.querySelector(dx < 0 ? ".sy-next" : "a.sy-prev"); if (a) location.hash = a.getAttribute("href"); }
     }, { passive: true });
   })();
 
@@ -597,13 +512,10 @@
   buildTags(); applyReduced(); bindSound(document); updateHud();
   var resume = total() > 0 || store.get("u-briefed") === "1";
   var deep = location.hash.length > 1 && !/^#(mission)?$/.test(location.hash);
-  if (resume) $("#gate-go").innerHTML = "<b>Reprendre la mission</b><span>" + total() + " / " + ALL.length + " fragments · avec le son</span>";
-  if (deep) { var r0 = parse(); if (r0.view === "frag") $("#gate-sub").textContent = "Fragment partagé : " + ALL[r0.idx].pr.title; }
-  function quickStart(withSound) { Snd.set(withSound); gate.classList.add("out"); setTimeout(function () { gate.hidden = true; }, 700); store.set("u-briefed", "1"); if (world) { world.startBuild(); } Snd.play("impact", { vol: 0.5 }); endBriefing(); }
-  $("#gate-go").addEventListener("click", function () { if (resume || deep) quickStart(true); else startMission(true); });
-  $("#gate-mute").addEventListener("click", function () { if (resume || deep) quickStart(false); else startMission(false); });
-  $("#gate-read").addEventListener("click", function () { quickStart(false); location.hash = "programme"; });
-  $("#brief-skip").addEventListener("click", endBriefing);
-  if (/[?&]autostart\b/.test(location.search)) quickStart(false); // tests
+  if (resume) $("#gate-go").innerHTML = "<b>Reprendre</b><span>" + total() + " / " + ALL.length + " engagements vus</span>";
+  if (deep) { var r0 = parse(); if (r0.view === "frag") $("#gate-sub").textContent = ALL[r0.idx].pr.title; }
+  $("#gate-go").addEventListener("click", function () { start(true); });
+  $("#gate-read").addEventListener("click", function () { start(false); location.hash = "programme"; });
+  if (/[?&]autostart\b/.test(location.search)) start(false); // tests
   startWorld();
 })();
