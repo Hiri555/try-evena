@@ -376,7 +376,7 @@ export function createWorld(canvas, opts = {}) {
       if (Math.abs(pt) > 1e-4) { vAxis.crossVectors(Y, vOff).normalize(); if (vAxis.lengthSq() > 0) vOff.applyAxisAngle(vAxis, -pt); if (cam.target.y + vOff.y < 0.8) vOff.y = 0.8 - cam.target.y; }
       vOff.multiplyScalar(zoom); camera.position.copy(cam.target).add(vOff); }
     camera.lookAt(cam.target);
-    camera.setViewOffset(W, H, 0, mode === "finale" ? H * (aspect < 0.85 ? 0.22 : 0.16) : mode === "method" ? H * (aspect < 0.85 ? 0.28 : 0.12) : mode === "overview" && aspect < 0.85 ? -H * 0.02 : 0, W, H);
+    camera.setViewOffset(W, H, mode === "method" ? (W >= 900 ? Math.min(W * 0.46, W >= 2200 && H >= 1200 ? 900 : 620) : W >= 560 && H <= 520 ? W * 0.56 : 0) * 0.6 : 0, mode === "finale" ? H * (aspect < 0.85 ? 0.22 : 0.16) : mode === "method" ? H * (aspect < 0.85 ? 0.28 : 0.12) : mode === "overview" && aspect < 0.85 ? -H * 0.02 : 0, W, H);
     renderer.render(scene, camera);
     if (opts.onMarkers) {
       const out = [];

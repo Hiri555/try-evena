@@ -466,3 +466,61 @@ body.reduced .gate-in, body.reduced .gate-em, body.reduced .gate-t { transform: 
 .oath.fin .fin-em { animation-delay: 4.4s; } .oath.fin .fin-t { animation-delay: 4.7s; } .oath.fin .fin-stats { animation-delay: 5s; }
 @media (prefers-reduced-motion: reduce) { .oath.fin .fin-in, .oath.fin .fin-em, .oath.fin .fin-t, .oath.fin .fin-stats { animation: none; } .oath.fin .fin-cap { display: none; } }
 body.reduced .oath.fin .fin-in, body.reduced .oath.fin .fin-em, body.reduced .oath.fin .fin-t, body.reduced .oath.fin .fin-stats { animation: none; } body.reduced .oath.fin .fin-cap { display: none; }
+
+/* ================= v5 : responsive partout ================= */
+/* cibles tactiles : au moins ~44 px autour des pastilles et liens courts */
+.pin::before { content: ""; position: absolute; inset: -12px -8px; }
+.fin-more a { display: inline-block; padding: 12px 4px; margin: -12px -4px; }
+/* micro-textes : rien sous 10,5 px */
+.ring i { font-size: 10.5px; }
+.objective .ok, .o-steps small, .steps small, .sy-zone b { font-size: 10.5px; }
+.jn-results small, .jn-zh small { font-size: 10.5px; }
+/* téléphone en paysage (hauteur courte) : accueil sur deux colonnes, le bouton toujours visible */
+@media (orientation: landscape) and (max-height: 500px) {
+  .gate-in { max-width: min(820px, 100%); display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: clamp(20px, 4vw, 44px); align-items: center; text-align: left; }
+  .gate-em { grid-row: 1 / 6; width: clamp(80px, 24vh, 120px); height: clamp(80px, 24vh, 120px); margin: 0 12px; }
+  .gate-em i { display: block; }
+  .gate-k, .gate-t, .gate-sub, .gate-go, .gate-alt { grid-column: 2; justify-self: start; }
+  .gate-k { margin-bottom: 4px; }
+  .gate-t { font-size: clamp(26px, 9vh, 42px); margin-bottom: 6px; text-align: left; }
+  .gate-t span { font-size: 16px; margin-bottom: 2px; }
+  .gate-sub { font-size: 17px; margin-bottom: 12px; text-align: left; }
+  .gate-go { width: auto; min-width: 240px; padding: 12px 26px; }
+  .gate-alt { margin-top: 2px; justify-content: flex-start; }
+  .fin-em { width: 44px; height: 44px; margin-bottom: 6px; }
+  .fin-t { font-size: 26px; margin-bottom: 10px; }
+  .fin-stats div { padding: 7px 6px; } .fin-stats b { font-size: 21px; }
+  .fin-m { font-size: 18px; margin-bottom: 14px; }
+  .fin-cap { font-size: 22px; }
+}
+/* très petit (pliables 280 px) */
+@media (max-width: 300px) {
+  .gate-t { font-size: 27px; } .gate-sub { font-size: 16px; }
+  .fin-stats span { font-size: 10.5px; } .fin-stats b { font-size: 22px; }
+  .hud-brand span b { letter-spacing: .14em; }
+}
+/* grands écrans : l'interface grandit avec l'écran au lieu de flotter, minuscule, au milieu */
+@media (min-width: 1700px) and (min-height: 900px) {
+  .hud, .gate-in, .objective, .hint, .subtitle, .oath-in > *, .jn-in, .zc, .sy-top, .sy-txt, .sy-nav, .banner, .fin-cap { zoom: 1.2; }
+  .sy { width: min(1320px, 86vw); height: min(800px, 82vh); }
+}
+@media (min-width: 2200px) and (min-height: 1200px) {
+  .hud, .gate-in, .objective, .hint, .subtitle, .oath-in > *, .jn-in, .zc, .sy-top, .sy-txt, .sy-nav, .banner, .fin-cap { zoom: 1.5; }
+  .sy { width: min(1700px, 86vw); height: min(1040px, 82vh); }
+  .oath-in { width: min(46vw, 900px); }
+}
+@media (min-width: 1700px) and (min-height: 900px) { .ztag { scale: 1.2; transform-origin: 50% 86px; } .stag { scale: 1.2; } }
+@media (min-width: 2200px) and (min-height: 1200px) { .ztag { scale: 1.45; } .stag { scale: 1.45; } }
+/* panneau du serment : si le contenu dépasse la hauteur, il défile depuis le haut au lieu d'être rogné */
+.oath-in { justify-content: flex-start !important; }
+.oath-in > :first-child { margin-top: auto; } .oath-in > :last-child { margin-bottom: auto; }
+@media (min-width: 1700px) and (min-height: 900px) { .fin-in > * { zoom: 1.2; } }
+@media (min-width: 2200px) and (min-height: 1200px) { .fin-in > * { zoom: 1.5; } }
+/* couverture de zone en paysage court : tailles calées sur la hauteur, rien sous le HUD */
+@media (orientation: landscape) and (max-height: 500px) {
+  .zc { max-width: 720px; padding-top: calc(var(--st) + 64px); padding-bottom: calc(var(--sb) + 22px); }
+  .zc-k { margin-bottom: 8px; } .zc-n { font-size: clamp(19px, 6.4vh, 26px); margin-bottom: 10px; }
+  .zc-m { font-size: clamp(17px, 5.6vh, 22px); margin-bottom: 12px; }
+}
+@media (max-width: 300px) { .zc { padding-left: 18px; padding-right: 18px; } .zc-k { letter-spacing: .18em; } }
+#doc .objective .k { font-size: 10.5px; }
