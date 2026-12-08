@@ -419,22 +419,39 @@ export function createWorld(canvas, opts = {}) {
   }
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-  /* ---------- rotation tactile légère ---------- */
-  let yaw = 0, yawVel = 0, dragging = false, lastX = 0, downX = 0, downY = 0, moved = false;
-  canvas.addEventListener("pointerdown", (e) => { dragging = true; moved = false; lastX = downX = e.clientX; downY = e.clientY; yawVel = 0; skipIntro(); wake(); });
+  /* ---------- orbite 3D : glisser dans tous les sens, pincer, incliner le téléphone ---------- */
+  let yaw = 0, yawVel = 0, pitch = 0, pitchVel = 0, zoom = 1, dragging = false, lastX = 0, lastY = 0, downX = 0, downY = 0, moved = false, lastTouch = performance.now();
+  let tiltX = 0, tiltY = 0, tiltSX = 0, tiltSY = 0;
+  const ptrs = new Map(); let pinch0 = 0, zoom0 = 1;
+  const free = () => mode === "overview";
+  const lim = () => free() ? { p0: -0.32, p1: 0.62, z0: 0.62, z1: 1.45 } : { p0: -0.22, p1: 0.3, z0: 0.85, z1: 1.15 };
+  canvas.addEventListener("pointerdown", (e) => {
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); zoom0 = zoom; moved = true; }
+    else { dragging = true; moved = false; lastX = downX = e.clientX; lastY = downY = e.clientY; yawVel = pitchVel = 0; }
+    lastTouch = performance.now(); skipIntro(); wake();
+  });
   window.addEventListener("pointermove", (e) => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); lastTouch = performance.now();
+    if (ptrs.size >= 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), L = lim(); zoom = THREE.MathUtils.clamp(zoom0 * pinch0 / Math.max(40, d), L.z0, L.z1); wake(); return; }
     if (!dragging) return;
-    const dx = e.clientX - lastX; lastX = e.clientX;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY; lastX = e.clientX; lastY = e.clientY;
     if (Math.abs(e.clientX - downX) + Math.abs(e.clientY - downY) > 6) moved = true;
-    if (mode !== "overview") return;
-    yawVel = dx * 0.005; yaw = THREE.MathUtils.clamp(yaw + yawVel, -0.6, 0.6); wake();
+    const k = 5.2 / Math.max(320, Math.min(W, H)), L = lim();
+    yawVel = dx * k; pitchVel = dy * k * 0.8;
+    yaw = free() ? yaw + yawVel : THREE.MathUtils.clamp(yaw + yawVel, -0.6, 0.6);
+    pitch = THREE.MathUtils.clamp(pitch + pitchVel, L.p0, L.p1); wake();
   });
-  window.addEventListener("pointerup", (e) => {
+  const up = (e) => {
+    if (!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId);
+    if (ptrs.size) { dragging = false; return; }
     if (!dragging) return; dragging = false;
-    if (!moved && opts.onPick) {
-      const hit = pick(e.clientX, e.clientY); if (hit) opts.onPick(hit);
-    }
-  });
+    if (!moved && opts.onPick && e.type === "pointerup") { const hit = pick(e.clientX, e.clientY); if (hit) opts.onPick(hit); }
+  };
+  window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
+  canvas.addEventListener("wheel", (e) => { e.preventDefault(); const L = lim(); zoom = THREE.MathUtils.clamp(zoom * (1 + Math.sign(e.deltaY) * 0.08), L.z0, L.z1); lastTouch = performance.now(); wake(); }, { passive: false });
+  const vAxis = new THREE.Vector3(), vOff = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   function pick(x, y) {
     const r = canvas.getBoundingClientRect();
@@ -484,9 +501,15 @@ export function createWorld(canvas, opts = {}) {
       const e = k === 1 ? 1 : 1 - Math.pow(2, -10 * k) * Math.cos(k * 7.5); // montée avec léger rebond
       g.holder.scale.setScalar(Math.max(0.001, g.k * e)); if (k >= 1) grows.splice(i, 1);
     }
-    if (!dragging && mode !== "overview") yaw *= 0.9;
-    if (!dragging && Math.abs(yawVel) > 0.0001) { yaw = THREE.MathUtils.clamp(yaw + yawVel, -0.6, 0.6); yawVel *= 0.92; }
-    world.rotation.y = yaw;
+    if (!dragging && !free()) { yaw *= 0.9; pitch *= 0.9; zoom += (1 - zoom) * 0.1; }
+    if (!dragging && ptrs.size < 2) {
+      const L = lim();
+      if (Math.abs(yawVel) > 0.0001) { yaw = free() ? yaw + yawVel : THREE.MathUtils.clamp(yaw + yawVel, -0.6, 0.6); yawVel *= 0.93; }
+      if (Math.abs(pitchVel) > 0.0001) { pitch = THREE.MathUtils.clamp(pitch + pitchVel, L.p0, L.p1); pitchVel *= 0.9; }
+      if (free() && !reduced && !build && !tween && now - lastTouch > 3500) yaw += 0.0016; // le monde tourne doucement au repos
+    }
+    tiltSX += (tiltX - tiltSX) * 0.08; tiltSY += (tiltY - tiltSY) * 0.08;
+    world.rotation.y = yaw + (reduced ? 0 : tiltSX * 0.22);
     updateFrags(t);
     if (Math.abs(litTarget - litNow) > 0.0005) { litNow += (litTarget - litNow) * (reduced ? 1 : 0.04); setLitRange(litNow); }
     if (!reduced) {
@@ -505,6 +528,12 @@ export function createWorld(canvas, opts = {}) {
       off.applyAxisAngle(new THREE.Vector3(0, 1, 0), (1 - p) * -0.75); off.multiplyScalar(1 + (1 - p) * 0.38); off.y += (1 - p) * 4;
       camera.position.copy(cam.target).add(off);
     }
+    { // orbite verticale + zoom autour de la cible
+      const pt = pitch + (reduced ? 0 : tiltSY * 0.12);
+      vOff.copy(camera.position).sub(cam.target);
+      if (Math.abs(pt) > 1e-4) { vAxis.crossVectors(Y, vOff).normalize(); if (vAxis.lengthSq() > 0) vOff.applyAxisAngle(vAxis, -pt); if (vOff.y < 0.6) vOff.y = 0.6; }
+      vOff.multiplyScalar(zoom); camera.position.copy(cam.target).add(vOff);
+    }
     camera.position.x += shakeX; camera.position.y += shakeY;
     camera.lookAt(cam.target.x + shakeX * 0.6, cam.target.y + shakeY * 0.6, cam.target.z);
     camera.setViewOffset(W, H, cam.shiftX, cam.shiftY, W, H);
@@ -512,21 +541,21 @@ export function createWorld(canvas, opts = {}) {
     if (opts.onMarkers) {
       const out = [];
       for (const k of Object.keys(pillars)) {
-        v.copy(pillars[k].anchor).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw).project(camera);
+        v.copy(pillars[k].anchor).applyAxisAngle(Y, world.rotation.y).project(camera);
         out.push({ id: k, x: (v.x * 0.5 + 0.5) * W, y: (-v.y * 0.5 + 0.5) * H, visible: v.z < 1 });
       }
       if (mode === "pillar" || mode === "frag") for (const id of Object.keys(frags)) {
         const f = frags[id]; if (f.pillar !== focusId) continue;
-        v.copy(f.g.position).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw).project(camera);
+        v.copy(f.g.position).applyAxisAngle(Y, world.rotation.y).project(camera);
         out.push({ id: "f:" + id, frag: true, done: f.done, x: (v.x * 0.5 + 0.5) * W, y: (-v.y * 0.5 + 0.5) * H, visible: v.z < 1 && f.s > 0.5 });
       }
       for (const pn of pins) {
-        v.copy(pn.anchor).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw).project(camera);
+        v.copy(pn.anchor).applyAxisAngle(Y, world.rotation.y).project(camera);
         out.push({ id: pn.id, step: true, x: (v.x * 0.5 + 0.5) * W, y: (-v.y * 0.5 + 0.5) * H, visible: pn.on && v.z < 1 });
       }
       opts.onMarkers(out);
     }
-    const animating = (!reduced && Object.keys(frags).length) || Math.abs(litTarget - litNow) > 0.0005 || build || mode === "method" && now - methodT0 < 3500 || pins.some((p) => p.g.scale.x > 0.001 && mode !== "method") || grows.length || intro || tween || dragging || Math.abs(yawVel) > 0.0005 || now < idleUntil;
+    const animating = (!reduced && Object.keys(frags).length) || Math.abs(litTarget - litNow) > 0.0005 || build || mode === "method" && now - methodT0 < 3500 || pins.some((p) => p.g.scale.x > 0.001 && mode !== "method") || grows.length || intro || tween || dragging || Math.abs(yawVel) > 0.0005 || Math.abs(pitchVel) > 0.0005 || Math.abs(tiltX - tiltSX) + Math.abs(tiltY - tiltSY) > 0.002 || now < idleUntil;
     if (!reduced || animating) requestAnimationFrame(frame); else running = false;
   }
 
@@ -552,7 +581,9 @@ export function createWorld(canvas, opts = {}) {
     setPanel(p) { panel = p; go(mode, focusId); },
     setPaused(b) { paused = b; if (!b) wake(); },
     setReduced(b) { reduced = b; if (b) { finishBuild(); tween = null; go(mode, focusId, true); } wake(); },
-    skipIntro
+    skipIntro,
+    setTilt(x, y) { tiltX = x; tiltY = y; if (Math.abs(x - tiltSX) + Math.abs(y - tiltSY) > 0.002) wake(); },
+    resetView() { pitch = 0; zoom = 1; wake(); }
   };
 }
 
