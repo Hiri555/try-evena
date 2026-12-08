@@ -530,7 +530,7 @@
       (full ? "" : '<p class="fin-more">Il reste ' + (N - t) + " engagement" + (N - t > 1 ? "s" : "") + ' à découvrir dans le <a href="#journal">journal</a>.</p>') +
       '<p class="fin-u">33 engagements. Une seule voix : la vôtre, avec la nôtre.</p>' +
       '<p class="fin-m">' + esc(D.meta.motto.join(" · ")) + " · Un pour tous, tous pour l’UNION</p>" +
-      '<div class="o-cta"><a class="btn voice" href="https://votez-abba-président.com/" target="_blank" rel="noopener"><b>Votre voix compte</b><span>Classez vos priorités pour l’ESMT</span></a><a class="btn ghost" href="#programme">Lire le programme complet</a><button class="btn ghost" type="button" id="share">Partager la mission</button><a class="btn ghost" href="#mission">Revenir à la carte</a></div></div>';
+      '<div class="o-cta"><a class="btn voice" href="https://votez-abba-président.com/" target="_blank" rel="noopener"><b>Votre voix compte</b><span>Classez vos priorités pour l’ESMT</span></a><a class="btn ghost" href="presentation/">Le programme en 2 min</a><button class="btn ghost" type="button" id="share">Partager la mission</button><a class="btn ghost" href="#mission">Revenir à la carte</a></div></div>';
     var o = $("#oath"); o.innerHTML = h; o.classList.remove("go"); void o.offsetWidth; o.classList.add("go", "fin");
     Snd.play("travel", { vol: 0.7 }); later(function () { Snd.play("seal"); }, 2300); later(function () { Snd.play("complete"); runCounters(o); }, reduced ? 0 : 4300);
     $("#share").addEventListener("click", function () {
@@ -553,7 +553,7 @@
       h += "</ol></section>";
     });
     h += '<section class="jn-zone"><a class="jn-zh" href="#serment"><span class="jn-num">✦</span><span><small>Objectif final</small>Le serment : ' + esc(D.method.title) + "</span><em>" + (oathDone ? "✦" : "") + "</em></a></section></div>" +
-      '<div class="jn-tools"><a class="btn" href="#programme">Le programme complet</a>' +
+      '<div class="jn-tools"><a class="btn" href="presentation/">Le programme en diapos</a>' +
       '<button class="btn ghost snd-btn" type="button">Son</button>' +
       '<button class="btn ghost" type="button" id="jn-motion" aria-pressed="' + reduced + '">Animations réduites</button>' +
       '<button class="btn ghost" type="button" id="jn-reset">Recommencer la mission</button></div></div>';
@@ -650,7 +650,7 @@
   if (resume) $("#gate-go").innerHTML = "<b>On reprend !</b><span>" + total() + " / " + ALL.length + " engagements vus</span>";
   if (deep) { var r0 = parse(); if (r0.view === "frag") $("#gate-sub").textContent = ALL[r0.idx].pr.title; }
   $("#gate-go").addEventListener("click", function () { gate.classList.add("wave"); start(true); });
-  $("#gate-read").addEventListener("click", function () { start(false); location.hash = "programme"; });
+  $("#gate-read").addEventListener("click", function () { location.href = "presentation/"; });
   if (/[?&]autostart\b/.test(location.search)) start(false); // tests
   startWorld();
 })();
