@@ -113,14 +113,14 @@ export function createWorld(canvas, opts = {}) {
         tubes.push({ m: twm, t0: 2.05 + ti * 0.012, t1: 2.75 + ti * 0.012 });
         // le fruit : une perle de lumière, et l'illustration de l'engagement quand on s'approche
         const g = new THREE.Group(); g.position.copy(fp); world.add(g);
-        const orbMat = new THREE.MeshStandardMaterial({ color: C.carmin, emissive: C.rose, emissiveIntensity: 0.9, metalness: 0.3, roughness: 0.25 });
+        const orbMat = new THREE.MeshStandardMaterial({ color: 0x8a7a7f, emissive: C.bordeaux, emissiveIntensity: 0.35, metalness: 0.8, roughness: 0.35 });
         const orb = new THREE.Mesh(new THREE.SphereGeometry(0.21, 20, 14), orbMat); g.add(orb);
-        const halo = new THREE.Sprite(glowMat(C.rose, 0.75)); halo.scale.setScalar(1.15); g.add(halo);
+        const halo = new THREE.Sprite(glowMat(C.rose, 0.2)); halo.scale.setScalar(1.15); g.add(halo);
         const ring = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.014, 6, 40), mSilver); g.add(ring);
         const pic = new THREE.Sprite(new THREE.SpriteMaterial({ alphaMap: hard, transparent: true, depthWrite: false, opacity: 0 })); pic.position.y = 0.62; pic.scale.setScalar(0.001); pic.visible = false; g.add(pic);
         const hit = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 6), new THREE.MeshBasicMaterial({ visible: false }));
         hit.userData = { pillar: pid, frag: fid }; g.add(hit); pickables.push(hit);
-        const fr = { id: fid, pillar: pid, g, orb, orbMat, halo, ring, pic, pos: fp.clone(), s: 0, t0: 2.6 + ti * 0.035, done: false, phase: R() * 6.28, picOn: 0 };
+        const fr = { id: fid, pillar: pid, g, orb, orbMat, halo, ring, pic, pos: fp.clone(), s: 0, t0: 2.68 + ti * 0.028, done: false, phase: R() * 6.28, picOn: 0 };
         frags[fid] = fr; fruitList.push(fr); pl.fruits.push(fr); pl.center.add(fp);
         for (let l = 0; l < (low ? 10 : 22); l++) { // feuillage : une nuée de pétales autour du fruit
           const r = 0.3 + R() * 0.8, th = R() * 6.28, ph = (R() - 0.3) * 2.2;
@@ -161,21 +161,82 @@ export function createWorld(canvas, opts = {}) {
   const pollen = new THREE.Points(polGeo, new THREE.PointsMaterial({ size: 0.07, map: soft, color: 0xffd6e0, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending }));
   scene.add(pollen);
 
+  /* ---- éclats : pétales qui jaillissent (fleur qui s'ouvre, zone qui fleurit, étoile) ---- */
+  const NB = low ? 500 : 1200, bp = new Float32Array(NB * 3).fill(-999), bc = new Float32Array(NB * 3), bv = new Float32Array(NB * 3), bl = new Float32Array(NB);
+  const bGeo = new THREE.BufferGeometry(); bGeo.setAttribute("position", new THREE.BufferAttribute(bp, 3)); bGeo.setAttribute("color", new THREE.BufferAttribute(bc, 3));
+  const bursts = new THREE.Points(bGeo, new THREE.PointsMaterial({ size: 0.2, map: soft, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  bursts.frustumCulled = false; world.add(bursts); let bHead = 0;
+  const burstCols = [new THREE.Color(C.rose), new THREE.Color(0xffd6e0), new THREE.Color(0xffffff), new THREE.Color(C.carmin)];
+  function burst(pos, n, speed, up) {
+    if (reduced) return;
+    for (let i = 0; i < n; i++) {
+      const k = bHead; bHead = (bHead + 1) % NB;
+      const th = Math.random() * 6.283, ph = Math.acos(2 * Math.random() - 1), sp = speed * (0.4 + Math.random() * 0.8);
+      bp[k * 3] = pos.x; bp[k * 3 + 1] = pos.y; bp[k * 3 + 2] = pos.z;
+      bv[k * 3] = Math.sin(ph) * Math.cos(th) * sp; bv[k * 3 + 1] = Math.cos(ph) * sp + (up || 0); bv[k * 3 + 2] = Math.sin(ph) * Math.sin(th) * sp;
+      const c = burstCols[(Math.random() * 4) | 0]; bc[k * 3] = c.r; bc[k * 3 + 1] = c.g; bc[k * 3 + 2] = c.b; bl[k] = 1;
+    }
+    bGeo.attributes.color.needsUpdate = true; wake();
+  }
+  function stepBursts(dt) {
+    let live = false;
+    for (let k = 0; k < NB; k++) {
+      if (bl[k] <= 0) continue; live = true; bl[k] -= dt * 0.75;
+      if (bl[k] <= 0) { bp[k * 3 + 1] = -999; continue; }
+      bv[k * 3 + 1] -= dt * 1.6; for (let a = 0; a < 3; a++) { bv[k * 3 + a] *= 0.985; bp[k * 3 + a] += bv[k * 3 + a] * dt; }
+      const f = bl[k]; bc[k * 3] *= 0.995; bc[k * 3 + 1] *= 0.993; bc[k * 3 + 2] *= 0.993; if (f < 0.25) { bc[k * 3] *= 0.9; bc[k * 3 + 1] *= 0.9; bc[k * 3 + 2] *= 0.9; }
+    }
+    if (live) { bGeo.attributes.position.needsUpdate = true; bGeo.attributes.color.needsUpdate = true; }
+    return live;
+  }
+  const waves = [];
+  function wave(r1, col, dur) {
+    if (reduced) return;
+    const m = new THREE.Mesh(new THREE.RingGeometry(0.92, 1, 96), new THREE.MeshBasicMaterial({ color: col || C.rose, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+    m.rotation.x = -Math.PI / 2; m.position.y = 0.04; world.add(m); waves.push({ m, t0: performance.now(), r1, dur: dur || 1400 }); wake();
+  }
+  const flash = new THREE.Sprite(glowMat(0xffffff, 0)); flash.scale.setScalar(9); world.add(flash); let flashK = 0;
+
   /* ================= la pousse ================= */
-  const BUILD_END = 4.4;
+  const BUILD_END = 4.6;
   let build = reduced ? null : { started: false, t0: 0 }, holdBuild = !!opts.holdBuild;
-  const beats = [["seed", 0.05], ["trunk", 0.75], ["branches", 1.5], ["fruits", 2.6], ["crown", 3.9]]; let beatI = 0;
+  const B = 60 / 112; // la pousse suit la pulsation de la musique
+  const beats = [["seed", 0.02], ["trunk", B], ["branches", B * 3], ["fruits", B * 5], ["crown", B * 7]]; let beatI = 0;
+  function onBeatFx(name) {
+    if (name === "seed") { wave(9.5, C.rose, 1500); setTimeout(() => wave(9.5, 0xffffff, 1500), B * 500); }
+    if (name === "trunk") { wave(7, 0xffd6e0, 1100); burst(new THREE.Vector3(0, 0.4, 0), 120, 3.2, 1.5); }
+    if (name === "branches") for (const id of Object.keys(pillars)) burst(pillars[id].anchor, 50, 2.2, 0.5);
+    if (name === "crown") { flashK = 1; flash.position.copy(starG.position); burst(starG.position, 220, 4.5, 0); wave(9.5, 0xffffff, 1600); }
+  }
   function applyBuild(bt) {
     const k = ease(clamp01(bt / 1.0));
     trunk.scale.set(0.55 + 0.45 * k, Math.max(0.02, k), 0.55 + 0.45 * k);
     for (const t of tubes) t.m.userData.grow(ease(clamp01((bt - t.t0) / (t.t1 - t.t0))));
-    for (const f of fruitList) f.s = outBack(clamp01((bt - f.t0) / 0.45));
+    for (const f of fruitList) { const s0 = f.s; f.s = outBack(clamp01((bt - f.t0) / 0.45)); if (s0 < 0.05 && f.s >= 0.05 && build) burst(f.pos, 10, 1.4, 0.4); }
     leafMat.opacity = 0.85 * clamp01((bt - 2.8) / 1.0);
     starG.scale.setScalar(outBack(clamp01((bt - 3.6) / 0.6)) || 0.001);
-    while (beatI < beats.length && bt >= beats[beatI][1]) { if (opts.onBeat) opts.onBeat(beats[beatI][0]); beatI++; }
+    while (beatI < beats.length && bt >= beats[beatI][1]) { if (build && build.started) { onBeatFx(beats[beatI][0]); if (opts.onBeat) opts.onBeat(beats[beatI][0]); } beatI++; }
   }
   function finishBuild() { if (!build) { return; } build = null; applyBuild(99); beatI = beats.length; if (opts.onBuilt) opts.onBuilt(); }
   if (!build) { applyBuild(99); beatI = beats.length; setTimeout(() => opts.onBuilt && opts.onBuilt(), 0); } else applyBuild(0);
+
+  /* ---- la constellation finale : 33 engagements → 1 UNION ---- */
+  const uPts = (() => {
+    const pts = [], w = 1.7, top = 13.1, bot = 10.4, L = 2 * (top - bot) + Math.PI * w, n = fruitList.length;
+    for (let i = 0; i < n; i++) {
+      let d = (i / (n - 1)) * L, x, y;
+      if (d < top - bot) { x = -w; y = top - d; }
+      else if (d < top - bot + Math.PI * w) { const a = Math.PI + (d - (top - bot)) / w; x = Math.cos(a) * w; y = bot + Math.sin(a) * w; }
+      else { x = w; y = bot + (d - (top - bot) - Math.PI * w); }
+      pts.push(new THREE.Vector3(x, y, 2.2));
+    }
+    return pts;
+  })();
+  fruitList.forEach((f, i) => { f.u = uPts[i]; f.fk = 0; });
+  const uLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(new THREE.CatmullRomCurve3(uPts).getPoints(160)), new THREE.LineBasicMaterial({ color: 0xffd6e0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+  world.add(uLine);
+  let finaleOn = 0, finaleT0 = 0;
+  const starHome = new THREE.Vector3(0, 9.9, 0), starFin = new THREE.Vector3(2.75, 13.85, 2.2);
 
   /* ================= caméra ================= */
   let W = 1, H = 1, aspect = 1, mode = "overview", focusId = null, fragFocus = null, panel = "none";
@@ -183,6 +244,7 @@ export function createWorld(canvas, opts = {}) {
   let tween = null;
   function shotFor(m, id) {
     const portrait = aspect < 0.85, th = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    if (m === "finale") return { pos: new THREE.Vector3(0, portrait ? 11.9 : 11.6, portrait ? 21 : 15), target: new THREE.Vector3(0.45, 10.9, 1.5) };
     if (m === "method") return { pos: new THREE.Vector3(0, portrait ? 17 : 13, portrait ? 13 : 12), target: new THREE.Vector3(0, 0.6, 1.2) };
     if (m === "frag" && frags[fragFocus]) {
       const f = frags[fragFocus], out = f.pos.clone().setY(0).normalize(), d = portrait ? 3.6 : 3;
@@ -257,7 +319,7 @@ export function createWorld(canvas, opts = {}) {
   }
 
   /* ================= boucle ================= */
-  let running = false, paused = false, idleUntil = 0, litK = 0;
+  let running = false, paused = false, idleUntil = 0, litK = 0, primed = false;
   const v = new THREE.Vector3(), vAxis = new THREE.Vector3(), vOff = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
   function wake() { idleUntil = performance.now() + 2500; if (!running && !paused) { running = true; requestAnimationFrame(frame); } }
   function frame(now) {
@@ -281,28 +343,40 @@ export function createWorld(canvas, opts = {}) {
     // fruits : apparition, respiration, mûrs = argent
     for (const f of fruitList) {
       const bob = reduced ? 0 : Math.sin(t * 1.6 + f.phase) * 0.05;
-      f.g.position.y = f.pos.y + bob; f.g.scale.setScalar(Math.max(0.001, f.s * (f.done ? 1.12 : 1)));
-      if (!reduced) { f.ring.rotation.set(t * 0.9 + f.phase, t * 0.6, 0); f.halo.material.opacity = (f.done ? 0.35 : 0.6) + Math.sin(t * 3 + f.phase) * 0.15; }
+      const fin = finaleOn ? clamp01((now - finaleT0 - fruitList.indexOf(f) * 45) / 1500) : 0; f.fk += ((finaleOn ? ease(fin) : 0) - f.fk) * (finaleOn ? 0.25 : 0.08);
+      f.g.position.lerpVectors(f.pos, f.u, f.fk); f.g.position.y += bob * (1 - f.fk);
+      f.g.scale.setScalar(Math.max(0.001, f.s * (f.done ? 1.18 : 0.72) * (1 + f.fk * 0.35)));
+      f.orbMat.emissiveIntensity = (f.done ? 1.15 : 0.35) + f.fk * 0.9; if (f.fk > 0.5 && !f.done) f.orbMat.emissive.setHex(C.rose); else if (!f.done) f.orbMat.emissive.setHex(C.bordeaux);
+      if (!reduced) { f.ring.rotation.set(t * 0.9 + f.phase, t * 0.6, 0); f.halo.material.opacity = (f.done || f.fk > 0.5 ? 0.7 : 0.16) + Math.sin(t * 3 + f.phase) * (f.done ? 0.15 : 0.05); }
       const show = (mode === "pillar" || mode === "frag") && f.pillar === focusId && f.pic.visible ? 1 : 0;
       f.picOn += (show - f.picOn) * 0.14; f.pic.material.opacity = f.picOn; f.pic.scale.setScalar(0.001 + f.picOn * (fragFocus === f.id ? 0.95 : 0.7));
     }
-    for (const id of Object.keys(pillars)) { const p = pillars[id], tg = p.done ? 0.55 : id === focusId ? 0.28 : 0; p.glow += (tg - p.glow) * 0.08; p.mat.emissiveIntensity = p.glow; }
+    for (const id of Object.keys(pillars)) { const p = pillars[id], frac = p.fruits.filter((f) => f.done).length / p.fruits.length, tg = 0.05 + frac * 0.55 + (id === focusId ? 0.15 : 0) + (p.pulse || 0); p.pulse = (p.pulse || 0) * 0.94; p.glow += (tg - p.glow) * 0.08; p.mat.emissiveIntensity = p.glow; }
+    const dt = Math.min(0.05, (now - (frame.last || now)) / 1000); frame.last = now; const bLive = stepBursts(dt);
+    for (let i = waves.length - 1; i >= 0; i--) { const w = waves[i], k = clamp01((now - w.t0) / w.dur); w.m.scale.setScalar(0.3 + w.r1 * (1 - Math.pow(1 - k, 3))); w.m.material.opacity = 0.9 * (1 - k); if (k >= 1) { world.remove(w.m); w.m.geometry.dispose(); w.m.material.dispose(); waves.splice(i, 1); } }
+    flashK *= 0.9; flash.material.opacity = flashK * 0.9; key.intensity = 2.1 + flashK * 3;
+    uLine.material.opacity += ((finaleOn && now - finaleT0 > 2400 ? 0.55 : 0) - uLine.material.opacity) * 0.05;
+    starG.position.lerp(finaleOn ? starFin : starHome, 0.05); leafMat.opacity = build ? leafMat.opacity : 0.85 * (1 - (finaleOn ? 0.6 : 0));
     const rootOn = mode === "method" || litK >= 4 ? 1 : 0;
     mRoot.emissiveIntensity += (rootOn * 0.9 - mRoot.emissiveIntensity) * 0.06; under.intensity += (rootOn * 26 - under.intensity) * 0.06;
     roots.forEach((r, i) => { r.lamp.material.opacity += ((mode === "method" ? 0.85 : rootOn * 0.4) * (reduced ? 1 : 0.85 + Math.sin(t * 2 + i) * 0.15) - r.lamp.material.opacity) * 0.1; });
     mTrunk.emissiveIntensity += ((litK >= 4 ? 0.3 : 0) - mTrunk.emissiveIntensity) * 0.05;
     if (!reduced) {
-      starG.rotation.y = t * 0.7; starG.position.y = 9.9 + Math.sin(t * 1.1) * 0.08;
+      starG.rotation.y = t * 0.7;
       const a = polGeo.attributes.position.array; for (let i = 0; i < NP; i++) { a[i * 3 + 1] += ps[i] * 0.006; if (a[i * 3 + 1] > 11) a[i * 3 + 1] = 0; } polGeo.attributes.position.needsUpdate = true;
       leaves.rotation.y = Math.sin(t * 0.3) * 0.015;
     }
     camera.position.copy(cam.pos);
-    if (build && mode === "overview" && !tween) { const p = ease(clamp01(((opts.debugT != null ? opts.debugT : (now - build.t0) / 1000)) / BUILD_END)); vOff.copy(cam.pos).sub(cam.target).multiplyScalar(1.25 - 0.25 * p); vOff.y -= (1 - p) * 3; camera.position.copy(cam.target).add(vOff); }
+    if (build && mode === "overview" && !tween) {
+      const raw = clamp01((opts.debugT != null ? opts.debugT : build.started ? (now - build.t0) / 1000 : 0) / BUILD_END), p = 1 - Math.pow(1 - raw, 2.2);
+      vOff.copy(cam.pos).sub(cam.target).applyAxisAngle(Y, (1 - p) * -2.6).multiplyScalar(0.42 + 0.58 * p); vOff.y -= (1 - p) * 4.2;
+      camera.position.copy(cam.target).add(vOff); camera.position.y = Math.max(0.9, camera.position.y);
+    }
     { const pt = pitch + (reduced ? 0 : tiltSY * 0.12); vOff.copy(camera.position).sub(cam.target);
       if (Math.abs(pt) > 1e-4) { vAxis.crossVectors(Y, vOff).normalize(); if (vAxis.lengthSq() > 0) vOff.applyAxisAngle(vAxis, -pt); if (cam.target.y + vOff.y < 0.8) vOff.y = 0.8 - cam.target.y; }
       vOff.multiplyScalar(zoom); camera.position.copy(cam.target).add(vOff); }
     camera.lookAt(cam.target);
-    camera.setViewOffset(W, H, 0, mode === "overview" && aspect < 0.85 ? -H * 0.02 : 0, W, H);
+    camera.setViewOffset(W, H, 0, mode === "finale" ? H * (aspect < 0.85 ? 0.22 : 0.16) : mode === "method" ? H * (aspect < 0.85 ? 0.28 : 0.12) : mode === "overview" && aspect < 0.85 ? -H * 0.02 : 0, W, H);
     renderer.render(scene, camera);
     if (opts.onMarkers) {
       const out = [];
@@ -310,7 +384,7 @@ export function createWorld(canvas, opts = {}) {
       for (const r of roots) { v.copy(r.anchor).applyAxisAngle(Y, world.rotation.y).project(camera); out.push({ id: r.id, step: true, x: (v.x * 0.5 + 0.5) * W, y: (-v.y * 0.5 + 0.5) * H, visible: mode === "method" && v.z < 1 }); }
       opts.onMarkers(out);
     }
-    if (!reduced || tween || dragging || build || now < idleUntil) requestAnimationFrame(frame); else running = false;
+    if (!reduced || tween || dragging || build || bLive || waves.length || now < idleUntil) requestAnimationFrame(frame); else running = false;
   }
   function resize() {
     W = canvas.clientWidth || window.innerWidth; H = canvas.clientHeight || window.innerHeight; aspect = W / H;
@@ -326,11 +400,14 @@ export function createWorld(canvas, opts = {}) {
     fragment(pid, fid, p) { fragFocus = fid; panel = p || "none"; loadPics(pid); go("frag", pid); },
     setCollected(ids) {
       const set = new Set(ids);
-      for (const f of fruitList) { const d = set.has(f.id); if (d === f.done) continue; f.done = d; f.orbMat.color.set(d ? C.ivory : C.carmin); f.orbMat.emissive.set(d ? 0xffffff : C.rose); f.orbMat.emissiveIntensity = d ? 0.35 : 0.9; f.orbMat.metalness = d ? 0.9 : 0.3; f.halo.material.color.set(d ? 0xffffff : C.rose); }
+      for (const f of fruitList) { const d = set.has(f.id); if (d === f.done) continue; f.done = d; f.orbMat.color.set(d ? C.carmin : 0x8a7a7f); f.orbMat.emissive.set(d ? C.rose : C.bordeaux); f.orbMat.emissiveIntensity = d ? 1.15 : 0.35; f.orbMat.metalness = d ? 0.3 : 0.8; f.halo.material.color.set(d ? C.rose : C.rose); if (d && primed) burst(tmp.copy(f.pos).applyAxisAngle(Y, 0), 40, 1.8, 0.6); }
+      primed = true;
       for (const id of Object.keys(pillars)) pillars[id].done = pillars[id].fruits.every((f) => f.done);
       wake();
     },
     setLit(k) { litK = k; wake(); },
+    bloom(pid) { const p = pillars[pid]; if (!p) return; p.pulse = 0.9; for (const f of p.fruits) burst(f.pos, 34, 2.4, 1); burst(p.anchor, 80, 3, 1.2); wave(9.5, C.rose, 1600); flashK = 0.5; flash.position.copy(p.anchor); wake(); },
+    finale(on) { if (on && !finaleOn) { finaleT0 = performance.now(); setTimeout(() => { if (finaleOn) { flashK = 1; flash.position.set(0, 11.5, 2.2); for (const f of fruitList) burst(f.u, 8, 1.2, 0); } }, 2300); } finaleOn = on ? 1 : 0; if (on) { fragFocus = null; go("finale"); } wake(); },
     startBuild() { holdBuild = false; wake(); },
     pickAt(x, y) { return pick(x, y); },
     setPanel(p) { panel = p; },

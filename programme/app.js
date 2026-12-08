@@ -220,9 +220,9 @@
     collected[e.pr.id] = 1; saveQuest();
     Snd.play("collect");
     var r = $("#ring"); r.classList.remove("bump"); void r.offsetWidth; r.classList.add("bump");
-    var seg = dos.querySelector(".sy-bars .cur"); if (seg) seg.classList.add("done");
+    var seg = dos.querySelector(".sy-bars .cur b"); if (seg) { var fm = e.f, seen = fm.props.filter(function (x) { return collected[x.id]; }).length; seg.style.width = (100 * seen / fm.props.length).toFixed(1) + "%"; }
     updateHud();
-    if (zoneDone(e.p.id)) setTimeout(function () { showBanner("Zone " + e.p.num + " terminée", e.p.short + " · " + propsOf(e.p.id).length + " engagements", "complete"); }, reduced ? 0 : 500);
+    if (zoneDone(e.p.id)) setTimeout(function () { if (world) world.bloom(e.p.id); showBanner(e.p.short + " : la branche fleurit", e.p.motto, "complete"); }, reduced ? 0 : 500);
   }
   var bannerT;
   function showBanner(title, sub, sfx) {
@@ -243,8 +243,9 @@
   }
   function storyHTML(i) {
     var e = ALL[i], p = e.p, f = e.f, pr = e.pr, list = propsOf(p.id), fr = FR[pr.id] || { pins: [] }, pins = fr.pins, h = "";
-    h += '<div class="sy"><header class="sy-top"><div class="sy-bars" aria-hidden="true">' + list.map(function (x) {
-      return '<i class="' + (collected[x.pr.id] ? "done" : "") + (x === e ? " cur" : "") + '"></i>'; }).join("") + "</div>";
+    h += '<div class="sy"><header class="sy-top"><div class="sy-bars fam" aria-hidden="true">' + p.families.map(function (fm) {
+      var n = fm.props.length, seen = fm.props.filter(function (x) { return collected[x.id]; }).length;
+      return '<i style="flex:' + n + '" class="' + (fm === f ? "cur" : "") + '" data-n="' + n + '"><b style="width:' + (100 * seen / n).toFixed(1) + '%"></b></i>'; }).join("") + "</div>";
     h += '<div class="sy-hd"><span class="sy-zone"><b>' + p.num + "</b>" + esc(p.short) + '</span><span class="sy-n">' + (e.k + 1) + "/" + list.length + '</span><a class="sy-x" href="#mission" aria-label="Retour à la carte">✕</a></div></header>';
     h += '<div class="sy-scroll" id="sy-scroll"><figure class="sy-fig"><div class="sy-kb"><img class="sy-lo" src="media/f/' + pr.id + '-t.jpg" alt=""><img class="sy-hi" src="media/f/' + pr.id + '.jpg" alt="Illustration : ' + esc(pr.title) + '" decoding="async">';
     h += pins.map(function (pn, k) { return '<button class="pin" type="button" data-k="' + k + '" data-x="' + pn.x + '" data-y="' + pn.y + '" style="--d:' + (0.45 + k * 0.32).toFixed(2) + 's"><i></i><span>' + esc(pn.w) + "</span></button>"; }).join("");
@@ -283,7 +284,7 @@
   }
   window.addEventListener("resize", placePins);
   function openStory(i) {
-    var e = ALL[i], was = dos.classList.contains("open"), my = seq;
+    var e = ALL[i], was = dos.classList.contains("open"), my = seq; dos.classList.remove("cover");
     dos.innerHTML = storyHTML(i);
     dos.classList.remove("go"); dos.classList.add("open"); dos.removeAttribute("inert"); body.classList.add("dossier-open");
     if (!was) Snd.play("open", { vol: 0.5 }); else Snd.play("whoosh", { vol: 0.35 });
@@ -318,7 +319,7 @@
     later(function () { if (my === seq) collect(e); }, 1300);
   }
   function closeDossier() {
-    Depth.unmount();
+    Depth.unmount(); dos.classList.remove("cover");
     if (!dos.classList.contains("open")) return;
     dos.classList.remove("open", "go"); dos.setAttribute("inert", ""); body.classList.remove("dossier-open");
     setTimeout(function () { if (!dos.classList.contains("open")) dos.innerHTML = ""; }, 400);
@@ -442,22 +443,46 @@
     var e = entryOf(h);
     return e >= 0 ? { view: "frag", pillar: p, idx: e } : { view: "zone", pillar: p };
   }
-  var last = { view: null };
+  var last = { view: null }, covered = {};
+  var NAMING = { // ce que l'étudiant vit sans l'avoir formulé — puis la devise du programme
+    quotidien: ["Le menu qui tourne en rond.", "Le couloir qu’on traverse sans le voir.", "Le retrait d’argent toujours trop loin."],
+    avenir: ["Des cours, un diplôme…", "et personne pour vous ouvrir la porte."],
+    ecole: ["Une école qu’on traverse", "sans vraiment la vivre."]
+  };
+  function zoneCover(p, first) {
+    var my = seq, lines = NAMING[p.id] || [];
+    if (world) world.focus(p.id, "none");
+    body.classList.add("in-zone");
+    dos.innerHTML = '<div class="zc" role="button" tabindex="0" aria-label="Commencer la zone ' + p.num + '"><p class="zc-k">Zone ' + p.num + " · " + esc(p.short) + '</p><p class="zc-n">' + lines.map(function (l, k) { return '<span style="--i:' + k + '">' + esc(l) + "</span>"; }).join("") + '</p><p class="zc-m">' + esc(p.motto) + '</p><p class="zc-go"><i></i>' + propsOf(p.id).length + " engagements · touchez pour entrer</p></div>";
+    dos.classList.remove("go"); dos.classList.add("open", "cover"); dos.removeAttribute("inert"); body.classList.add("dossier-open");
+    requestAnimationFrame(function () { requestAnimationFrame(function () { dos.classList.add("go"); }); });
+    Snd.play("whoosh", { vol: 0.4 });
+    lines.forEach(function (l, k) { later(function () { Snd.play("tick"); }, 250 + k * 520); });
+    var tm = 450 + lines.length * 520;
+    later(function () { Snd.play("reveal", { vol: 0.7 }); }, tm);
+    function go() { if (my !== seq) return; dos.classList.remove("cover"); location.replace("#" + first.hash); }
+    later(go, tm + 2300);
+    var zc = dos.querySelector(".zc"); zc.addEventListener("click", go); zc.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") go(); });
+    document.title = p.short + " — Mission UNION";
+  }
   function route() {
     if (!body.classList.contains("hud-on")) return;
     var r = parse(); seq++;
     if (r.view !== "doc" && r.view !== "programme") { body.classList.remove("mode-doc"); if (world) world.setPaused(false); }
     if (r.view !== "journal") closeJournal();
     if (r.view !== "frag") closeDossier();
+    if (r.view !== "fin" && world && world.finale) world.finale(false);
+    if (r.view !== "map") $("#hint").classList.remove("in");
     if (r.view !== "serment" && r.view !== "fin") { body.classList.remove("in-oath"); $("#oath").classList.remove("go", "fin"); }
     body.classList.toggle("in-zone", r.view === "frag");
 
     if (r.view === "map") {
       if (world) world.overview("none");
       document.title = "Mission UNION — Votre voix, notre mission";
-    } else if (r.view === "zone") { // une zone s'ouvre sur sa première proposition non vue
+    } else if (r.view === "zone") { // une zone s'ouvre en nommant ce qu'on vit, puis sa devise ; ensuite la première proposition non vue
       var list = propsOf(r.pillar.id), first = list.filter(function (x) { return !collected[x.pr.id]; })[0] || list[0];
-      location.replace("#" + first.hash); return;
+      if (reduced || covered[r.pillar.id]) { location.replace("#" + first.hash); return; }
+      covered[r.pillar.id] = 1; zoneCover(r.pillar, first);
     } else if (r.view === "frag") {
       var e = ALL[r.idx];
       if (world) world.focus(e.p.id, "none");
@@ -495,18 +520,19 @@
   }
   function finale() {
     oathDone = true; saveQuest();
-    if (world) world.method("none");
+    if (world) { if (world.finale) world.finale(true); else world.method("none"); }
     body.classList.add("in-oath");
     var t = total(), N = ALL.length, full = t === N;
-    var h = '<div class="fin-in">' + emblem("fin-em", "finem") +
+    var h = '<p class="fin-cap" aria-hidden="true"><b>33</b> engagements <i>→</i> <b>1</b> UNION</p><div class="fin-in">' + emblem("fin-em", "finem") +
       '<span class="o-k">' + (full ? "Mission accomplie" : "Mission scellée") + "</span>" +
       '<p class="fin-t">' + esc(D.meta.slogan) + "</p>" +
       '<div class="fin-stats"><div><b data-n="' + t + '">0</b><span>engagements vus sur ' + N + '</span></div><div><b data-n="' + zonesDone() + '">0</b><span>zones terminées sur 3</span></div><div><b>✦</b><span>serment prêté</span></div></div>' +
       (full ? "" : '<p class="fin-more">Il reste ' + (N - t) + " engagement" + (N - t > 1 ? "s" : "") + ' à découvrir dans le <a href="#journal">journal</a>.</p>') +
-      '<p class="fin-m">' + esc(D.meta.motto.join(" · ")) + "</p>" +
+      '<p class="fin-u">33 engagements. Une seule voix : la vôtre, avec la nôtre.</p>' +
+      '<p class="fin-m">' + esc(D.meta.motto.join(" · ")) + " · Un pour tous, tous pour l’UNION</p>" +
       '<div class="o-cta"><a class="btn voice" href="https://votez-abba-président.com/" target="_blank" rel="noopener"><b>Votre voix compte</b><span>Classez vos priorités pour l’ESMT</span></a><a class="btn ghost" href="#programme">Lire le programme complet</a><button class="btn ghost" type="button" id="share">Partager la mission</button><a class="btn ghost" href="#mission">Revenir à la carte</a></div></div>';
     var o = $("#oath"); o.innerHTML = h; o.classList.remove("go"); void o.offsetWidth; o.classList.add("go", "fin");
-    Snd.play("complete"); runCounters(o);
+    Snd.play("travel", { vol: 0.7 }); later(function () { Snd.play("seal"); }, 2300); later(function () { Snd.play("complete"); runCounters(o); }, reduced ? 0 : 4300);
     $("#share").addEventListener("click", function () {
       var url = location.href.split("#")[0];
       function copy() { if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { showBanner("Lien copié", url, "collect"); }, function () { showBanner("Lien du programme", url, null); }); else showBanner("Lien du programme", url, null); }
@@ -623,7 +649,7 @@
   var deep = location.hash.length > 1 && !/^#(mission)?$/.test(location.hash);
   if (resume) $("#gate-go").innerHTML = "<b>On reprend !</b><span>" + total() + " / " + ALL.length + " engagements vus</span>";
   if (deep) { var r0 = parse(); if (r0.view === "frag") $("#gate-sub").textContent = ALL[r0.idx].pr.title; }
-  $("#gate-go").addEventListener("click", function () { start(true); });
+  $("#gate-go").addEventListener("click", function () { gate.classList.add("wave"); start(true); });
   $("#gate-read").addEventListener("click", function () { start(false); location.hash = "programme"; });
   if (/[?&]autostart\b/.test(location.search)) start(false); // tests
   startWorld();
