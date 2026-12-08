@@ -50,9 +50,9 @@ window.UNION_PROGRAM = {
      pour ce site, dans la palette de l'emblème). Elles illustrent l'esprit
      d'un pilier : ce ne sont ni des photos de l'école ni des projets chiffrés. */
   media: {
-    quotidien: { image: "media/quotidien.jpg", video: "media/quotidien.mp4", model: "media/quotidien.glb" },
-    avenir: { image: "media/avenir.jpg", video: "media/avenir.mp4", model: "media/avenir.glb" },
-    ecole: { image: "media/ecole.jpg", video: "media/ecole.mp4", model: "media/ecole.glb" },
+    quotidien: { image: "media/quotidien.jpg", video: "media/quotidien.mp4", model: "media/quotidien.model.json" },
+    avenir: { image: "media/avenir.jpg", video: "media/avenir.mp4", model: "media/avenir.model.json" },
+    ecole: { image: "media/ecole.jpg", video: "media/ecole.mp4", model: "media/ecole.model.json" },
     methode: { image: "media/methode.jpg", video: "media/methode.mp4" }
   },
 

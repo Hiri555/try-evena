@@ -203,6 +203,7 @@ export function createWorld(canvas, opts = {}) {
      (amorti), comme les blocs d'une construction. Tout est fonction du temps : interrompable. */
   const BUILD_END = 3.5;
   let build = reduced ? null : { t0: 0, started: false };
+  let holdBuild = !!opts.holdBuild;
   const drops = [];
   function dropIn(obj, T, o = {}) {
     drops.push({ obj, T, D: o.D || 0.28, h0: o.h0 == null ? 2.2 : o.h0, sq: o.sq == null ? 0.2 : o.sq, spin: o.spin || 0,
@@ -278,6 +279,57 @@ export function createWorld(canvas, opts = {}) {
     });
   }
 
+  /* ---------- fragments : une sphère de lumière par proposition, en arc autour de chaque monument ---------- */
+  const frags = {}; // id de proposition -> { mesh, ring, glow, pos, pillar }
+  const fragGeo = new THREE.IcosahedronGeometry(0.16, 2), ringGeo = new THREE.TorusGeometry(0.25, 0.012, 8, 48);
+  const glowTex = glowTexture();
+  const mFragOn = new THREE.MeshStandardMaterial({ color: 0xffb3c7, emissive: 0xc2305a, emissiveIntensity: 1.5, roughness: 0.25, metalness: 0.2 });
+  const mFragDone = new THREE.MeshStandardMaterial({ color: 0xf2eced, emissive: 0x9a9092, emissiveIntensity: 0.35, roughness: 0.18, metalness: 1 });
+  if (opts.fragments) for (const pid of Object.keys(opts.fragments)) {
+    const ids = opts.fragments[pid], n = ids.length, base = Math.atan2(P[pid].x, P[pid].z);
+    const rows = n > 9 ? 2 : 1, perRow = Math.ceil(n / rows);
+    ids.forEach((fid, i) => {
+      const row = Math.floor(i / perRow), j = i - row * perRow, m = Math.min(perRow, n - row * perRow);
+      const spread = Math.min(Math.PI * 1.15, m * 0.34), a = base + (m === 1 ? 0 : -spread / 2 + (spread * j) / (m - 1));
+      const r = 2.05 + row * 0.85, y = 1.15 + row * 0.95 + (j % 2) * 0.32;
+      const pos = new THREE.Vector3(P[pid].x + Math.sin(a) * r, y, P[pid].z + Math.cos(a) * r);
+      const g = new THREE.Group(); g.position.copy(pos);
+      const mesh = new THREE.Mesh(fragGeo, mFragOn); const ring = new THREE.Mesh(ringGeo, mSilver);
+      const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xff7aa0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.9 }));
+      glow.scale.setScalar(0.95); g.add(mesh, ring, glow);
+      const thread = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, y, 4), new THREE.MeshBasicMaterial({ color: 0xffc9d6, transparent: true, opacity: 0.25 }));
+      thread.position.y = -y / 2; g.add(thread);
+      g.traverse((o) => { o.userData.frag = fid; o.userData.pillar = pid; });
+      g.scale.setScalar(0.0001); world.add(g);
+      frags[fid] = { g, mesh, ring, glow, pos, pillar: pid, phase: i * 0.7, done: false, s: 0 };
+    });
+  }
+  function setCollected(list) {
+    const set = new Set(list || []);
+    for (const id of Object.keys(frags)) { const f = frags[id]; f.done = set.has(id); f.mesh.material = f.done ? mFragDone : mFragOn; f.glow.material.color.set(f.done ? 0xfff1f4 : 0xff7aa0); f.glow.material.opacity = f.done ? 0.35 : 0.9; }
+    wake();
+  }
+  let fragFocus = null;
+  function updateFrags(t) {
+    for (const id of Object.keys(frags)) {
+      const f = frags[id];
+      const target = build ? 0 : mode === "overview" ? 0.55 : (mode === "pillar" || mode === "frag") && f.pillar === focusId ? (id === fragFocus ? 1.5 : 1) : 0.4;
+      f.s += (target - f.s) * 0.12; f.g.scale.setScalar(Math.max(0.0001, f.s));
+      if (!reduced) { f.g.position.y = f.pos.y + Math.sin(t * 1.4 + f.phase) * 0.07; f.ring.rotation.set(t * 0.8 + f.phase, t * 0.5, 0); if (!f.done) f.glow.scale.setScalar(0.85 + Math.sin(t * 3 + f.phase) * 0.12); }
+    }
+  }
+  // le chemin parcouru s'allume : ruban de lumière superposé au ruban
+  const litMesh = new THREE.Mesh(ribbon.geo, new THREE.MeshBasicMaterial({ color: 0xff9fbd, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+  litMesh.renderOrder = 2; world.add(litMesh);
+  const tOf = (p3) => { let best = 0, bd = 1e9; for (let i = 0; i <= 400; i++) { const q = curve.getPointAt(i / 400); const d = (q.x - p3.x) ** 2 + (q.z - p3.z) ** 2 + (q.y > 0.5 ? 50 : 0); if (d < bd) { bd = d; best = i / 400; } } return best; };
+  const LIT = [0.27, tOf(P.quotidien) + 0.03, tOf(P.avenir) + 0.03, tOf(P.ecole) + 0.03, 1];
+  let litNow = 0, litTarget = 0;
+  function drawLit(p) { litMesh.geometry = ribbon.geo; litMesh.visible = p > 0.001; litMesh.userData.p = p; }
+  litMesh.onBeforeRender = () => {};
+  const litGeo = ribbon.geo.clone(); litMesh.geometry = litGeo;
+  function setLitRange(p) { litGeo.setDrawRange(0, Math.floor(p * SEG) * 6); litMesh.visible = p > 0.001; }
+  setLitRange(0);
+
   /* ---------- maquettes 3D sculptées (générées puis optimisées), chargées après le premier rendu ---------- */
   const grows = [];
   function loadModels() {
@@ -285,7 +337,16 @@ export function createWorld(canvas, opts = {}) {
     const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
     for (const id of Object.keys(opts.models)) {
       if (!pillars[id]) continue;
-      loader.load(opts.models[id], (gltf) => {
+      const url = opts.models[id];
+      const fetchModel = (done, fail) => {
+        // Le modèle est livré en JSON (GLB encodé base64) : seul format de données servi partout, aperçu compris.
+        if (!/\.json$/.test(url)) return loader.load(url, done, undefined, fail);
+        fetch(url).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((j) => {
+          const bin = atob(j.glb), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+          loader.parse(u8.buffer, "", done, fail);
+        }).catch(fail);
+      };
+      fetchModel((gltf) => {
         const o = gltf.scene, box = new THREE.Box3().setFromObject(o), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
         o.position.set(-c.x, -box.min.y, -c.z);
         const holder = new THREE.Group(); holder.add(o);
@@ -300,7 +361,7 @@ export function createWorld(canvas, opts = {}) {
         p.proc.forEach((m) => { m.visible = false; }); for (let i = drops.length - 1; i >= 0; i--) if (p.proc.includes(drops[i].obj)) drops.splice(i, 1);
         if (reduced) holder.scale.setScalar(k); else { holder.scale.setScalar(0.001); grows.push({ holder, k, t0: Math.max(performance.now(), build ? build.t0 + 2900 : 0) + Object.keys(opts.models).indexOf(id) * 200 }); }
         wake();
-      }, undefined, () => {});
+      }, () => {});
     }
   }
 
@@ -315,8 +376,8 @@ export function createWorld(canvas, opts = {}) {
   function shotFor(m, id) {
     const portrait = aspect < 0.85;
     if (m === "overview") {
-      const elev = portrait ? 0.92 : 0.62; // rad au-dessus de l'horizon
-      const fit = 8.2 / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * aspect); // tout le disque tient en largeur
+      const elev = portrait ? 1.04 : 0.62; // rad au-dessus de l'horizon
+      const fit = (portrait ? 7.7 : 8.2) / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * aspect); // tout le disque tient en largeur
       const dist = portrait ? Math.max(fit, 22) : Math.max(21 + (aspect < 1.3 ? 3 : 0), fit * 0.8);
       return { pos: new THREE.Vector3(0, Math.sin(elev) * dist, Math.cos(elev) * dist), target: new THREE.Vector3(0, portrait ? 0.4 : 0.9, portrait ? 0.4 : 0.2) };
     }
@@ -324,6 +385,11 @@ export function createWorld(canvas, opts = {}) {
       const dist = portrait ? Math.max(24, 6.6 / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * aspect)) : 24;
       return portrait ? { pos: new THREE.Vector3(0, dist * 0.86, dist * 0.32 - 2.6), target: new THREE.Vector3(0, 0, -2.6) }
         : { pos: new THREE.Vector3(0, dist * 0.93, dist * 0.37), target: new THREE.Vector3(0, 0, 0) };
+    }
+    if (m === "frag" && frags[fragFocus]) {
+      const f = frags[fragFocus], out = f.pos.clone().sub(P[f.pillar]).setY(0).normalize();
+      const d = portrait ? 5.2 : 4.2;
+      return { pos: f.pos.clone().addScaledVector(out, d).add(new THREE.Vector3(0, d * 0.42, 0)), target: f.pos.clone().add(new THREE.Vector3(0, -0.35, 0)).lerp(P[f.pillar].clone().setY(1.1), 0.35) };
     }
     // pilier : on se place à l'extérieur du disque, en plongée
     const p = P[id]; const out = p.clone().setY(0).normalize();
@@ -333,7 +399,9 @@ export function createWorld(canvas, opts = {}) {
   }
   function shiftFor() {
     if (panel === "bottom") return { x: 0, y: H * 0.28 };
-    if (mode === "overview" && aspect < 0.85) return { x: 0, y: -H * 0.07 };
+    if (panel === "strip") return { x: 0, y: H * (aspect < 0.85 ? 0.1 : 0.04) };
+    if (panel === "dossier") return aspect < 0.85 ? { x: 0, y: -H * 0.3 } : { x: -W * 0.26, y: 0 };
+    if (mode === "overview" && aspect < 0.85) return { x: 0, y: -H * 0.05 };
     if (panel === "right") return { x: Math.min(W * 0.2, 230), y: 0 };
     return { x: 0, y: 0 };
   }
@@ -372,8 +440,9 @@ export function createWorld(canvas, opts = {}) {
     const r = canvas.getBoundingClientRect();
     ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
-    const hits = ray.intersectObjects(Object.values(pillars).map((p) => p.group), true);
-    return hits.length ? hits[0].object.userData.pillar : null;
+    const hits = ray.intersectObjects(Object.values(frags).map((f) => f.g).concat(Object.values(pillars).map((p) => p.group)), true);
+    if (!hits.length) return null; const u = hits[0].object.userData;
+    return u.frag ? { pillar: u.pillar, frag: u.frag } : { pillar: u.pillar };
   }
 
   /* ---------- intro : le ruban se déroule (facultatif, interrompable) ---------- */
@@ -396,8 +465,8 @@ export function createWorld(canvas, opts = {}) {
     }
     let shakeX = 0, shakeY = 0, bt = 99;
     if (build) {
-      if (!build.started) { build.started = true; build.t0 = now + 120; if (intro) intro.t0 = build.t0 + 1950; } // l'horloge part au premier rendu
-      bt = opts.debugT != null ? opts.debugT : (now - build.t0) / 1000;
+      if (!build.started && !holdBuild) { build.started = true; build.t0 = now + 120; if (intro) intro.t0 = build.t0 + 1950; } // l'horloge part au premier rendu
+      bt = opts.debugT != null ? opts.debugT : build.started ? (now - build.t0) / 1000 : 0;
       for (const d of drops) applyDrop(d, bt);
       updatePuff(bt);
       const as = bt - T_SLAM; if (as > 0) { const sh = Math.exp(-as * 12) * 0.16; shakeX = sh * Math.sin(as * 71); shakeY = sh * Math.cos(as * 83); }
@@ -418,6 +487,8 @@ export function createWorld(canvas, opts = {}) {
     if (!dragging && mode !== "overview") yaw *= 0.9;
     if (!dragging && Math.abs(yawVel) > 0.0001) { yaw = THREE.MathUtils.clamp(yaw + yawVel, -0.6, 0.6); yawVel *= 0.92; }
     world.rotation.y = yaw;
+    updateFrags(t);
+    if (Math.abs(litTarget - litNow) > 0.0005) { litNow += (litTarget - litNow) * (reduced ? 1 : 0.04); setLitRange(litNow); }
     if (!reduced) {
       orbA.rotation.y = t * 0.06; orbB.rotation.y = -t * 0.045;
       for (const s of spinners) s.rotation.y = t * 0.6;
@@ -444,13 +515,18 @@ export function createWorld(canvas, opts = {}) {
         v.copy(pillars[k].anchor).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw).project(camera);
         out.push({ id: k, x: (v.x * 0.5 + 0.5) * W, y: (-v.y * 0.5 + 0.5) * H, visible: v.z < 1 });
       }
+      if (mode === "pillar" || mode === "frag") for (const id of Object.keys(frags)) {
+        const f = frags[id]; if (f.pillar !== focusId) continue;
+        v.copy(f.g.position).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw).project(camera);
+        out.push({ id: "f:" + id, frag: true, done: f.done, x: (v.x * 0.5 + 0.5) * W, y: (-v.y * 0.5 + 0.5) * H, visible: v.z < 1 && f.s > 0.5 });
+      }
       for (const pn of pins) {
         v.copy(pn.anchor).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw).project(camera);
         out.push({ id: pn.id, step: true, x: (v.x * 0.5 + 0.5) * W, y: (-v.y * 0.5 + 0.5) * H, visible: pn.on && v.z < 1 });
       }
       opts.onMarkers(out);
     }
-    const animating = build || mode === "method" && now - methodT0 < 3500 || pins.some((p) => p.g.scale.x > 0.001 && mode !== "method") || grows.length || intro || tween || dragging || Math.abs(yawVel) > 0.0005 || now < idleUntil;
+    const animating = (!reduced && Object.keys(frags).length) || Math.abs(litTarget - litNow) > 0.0005 || build || mode === "method" && now - methodT0 < 3500 || pins.some((p) => p.g.scale.x > 0.001 && mode !== "method") || grows.length || intro || tween || dragging || Math.abs(yawVel) > 0.0005 || now < idleUntil;
     if (!reduced || animating) requestAnimationFrame(frame); else running = false;
   }
 
@@ -466,8 +542,13 @@ export function createWorld(canvas, opts = {}) {
 
   return {
     overview(p) { panel = p || "none"; go("overview"); },
-    focus(id, p) { panel = p || "none"; go("pillar", id); },
+    focus(id, p) { fragFocus = null; panel = p || "none"; go("pillar", id); },
     method(p) { panel = p || "none"; go("method"); },
+    fragment(pid, fid, p) { fragFocus = fid; panel = p || "none"; go("frag", pid); },
+    setCollected,
+    setLit(k) { litTarget = LIT[Math.max(0, Math.min(4, k))]; wake(); },
+    startBuild() { holdBuild = false; wake(); },
+    pickAt(x, y) { return pick(x, y); },
     setPanel(p) { panel = p; go(mode, focusId); },
     setPaused(b) { paused = b; if (!b) wake(); },
     setReduced(b) { reduced = b; if (b) { finishBuild(); tween = null; go(mode, focusId, true); } wake(); },
