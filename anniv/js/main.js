@@ -1,0 +1,530 @@
+import * as THREE from 'three';
+import { createWorld, clamp01 } from './world.js';
+import * as A from './audio.js';
+import * as T from './tex.js';
+import { ELLE, DATE, LETTRE, SIGNATURE, PHOTO, TEXTES } from './contenu.js';
+
+const $ = (s) => document.querySelector(s);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const canvas = $('#scene');
+const W = createWorld(canvas);
+W.start();
+
+// ── Contenu dans le DOM ──────────────────────────────────────────────────────
+$('#nom').textContent = ELLE;
+$('#carte-dest').textContent = 'à ' + ELLE;
+$('#fin-n').textContent = ELLE;
+$('#fin-s').textContent = SIGNATURE;
+$('#carte-signature').textContent = SIGNATURE;
+$('#dc-t').textContent = `${DATE.jour} · ${DATE.mois} · ${DATE.annee}`;
+$('#polaroid-cap').textContent = `${DATE.jour} · ${DATE.mois} · ${DATE.annee}`;
+$('#entrer .cta-t').textContent = TEXTES.seuil2;
+$('#souffler .cta-t').textContent = TEXTES.souffler;
+$('#final-t').textContent = TEXTES.voeu;
+$('#rejouer .cta-t').textContent = TEXTES.rejouer;
+$('.kicker').textContent = 'Une lettre à la lueur des bougies';
+if (PHOTO) {
+  const im = $('#polaroid-img');
+  im.style.backgroundImage = `url("medias/${PHOTO}")`;
+  im.querySelector('.polaroid-vide')?.remove();
+} else {
+  $('#polaroid').remove();   // pas de photo : on n'affiche pas de cadre vide
+}
+
+// Les textes 3D des niches suivent contenu.js
+const DVAL = [DATE.jour, DATE.mois, DATE.annee];
+W.dateMeshes.forEach((m, i) => {
+  m.material.map?.dispose();
+  m.material.map = T.label(DVAL[i], { size: DVAL[i].length > 4 ? 108 : 150, w: 512, h: 256, color: '#f4d79b' });
+  m.material.needsUpdate = true;
+});
+
+// ── Écrans ───────────────────────────────────────────────────────────────────
+let current = 'seuil';
+function show(id) {
+  document.querySelectorAll('.screen').forEach((s) => {
+    if (s.id === id) { s.classList.add('on'); s.classList.remove('sortie'); }
+    else if (s.classList.contains('on')) {
+      s.classList.add('sortie');
+      setTimeout(() => { s.classList.remove('on', 'sortie'); }, 950);
+    }
+  });
+  current = id;
+}
+function hideAll() {
+  document.querySelectorAll('.screen.on').forEach((s) => {
+    s.classList.add('sortie');
+    setTimeout(() => s.classList.remove('on', 'sortie'), 950);
+  });
+  current = '';
+}
+
+const hintEl = $('#hint');
+let hintTimer = null;
+function hint(txt, delay = 0) {
+  clearTimeout(hintTimer);
+  if (!txt) { hintEl.classList.remove('on'); return; }
+  hintTimer = setTimeout(() => {
+    hintEl.classList.remove('on');
+    setTimeout(() => { hintEl.textContent = txt; hintEl.classList.add('on'); }, txt === hintEl.textContent ? 0 : 260);
+  }, delay);
+}
+
+// ── Son ──────────────────────────────────────────────────────────────────────
+const sonBtn = $('#son');
+sonBtn.addEventListener('click', () => {
+  const m = !A.isMuted();
+  A.setMuted(m);
+  sonBtn.classList.toggle('coupe', m);
+  sonBtn.setAttribute('aria-label', m ? 'Remettre le son' : 'Couper le son');
+});
+
+// ── Parallaxe douce ──────────────────────────────────────────────────────────
+window.addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'touch') return;
+  W.setParallax((e.clientX / innerWidth - 0.5) * 2, (e.clientY / innerHeight - 0.5) * 2);
+}, { passive: true });
+window.addEventListener('deviceorientation', (e) => {
+  if (e.gamma == null) return;
+  W.setParallax(clamp01((e.gamma + 25) / 50) * 2 - 1, clamp01((e.beta - 30) / 60) * 2 - 1);
+}, { passive: true });
+
+// ── État du récit ────────────────────────────────────────────────────────────
+const S = {
+  phase: 'seuil',
+  matchTaken: false, matchLit: false,
+  lit: [false, false, false],
+  sealBroken: false, cardOut: false,
+  lineIdx: 0, done: false,
+};
+let lastInteraction = performance.now();
+const touche = () => { lastInteraction = performance.now(); };
+
+// ── Entrée ───────────────────────────────────────────────────────────────────
+$('#entrer').addEventListener('click', async () => {
+  touche();
+  try { await A.unlock(); sonBtn.hidden = false; } catch (e) { /* sans son, le reste continue */ }
+  A.music(true, 0.14);
+  A.bell(7, 0.22);
+  hideAll();
+  W.setCamera(0, -0.06, -0.55, 0, -0.04, 0);
+  await sleep(900);
+  startActeUn();
+});
+
+// ── Acte 1 : les bougies ─────────────────────────────────────────────────────
+function startActeUn() {
+  S.phase = 'allumette';
+  pulseBox(true);
+  hint(TEXTES.boite, 500);
+}
+
+let boxPulse = 0;
+function pulseBox(on) { boxPulse = on ? 1 : 0; }
+
+// halo d'invitation sur la boîte et le sceau
+const hintGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: T.glow(), color: 0xffc070, transparent: true, opacity: 0,
+  blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false,
+}));
+hintGlow.scale.setScalar(0.85);
+W.scene.add(hintGlow);
+
+function takeMatch() {
+  if (S.matchTaken) return;
+  S.matchTaken = true;
+  W.markMatchTaken();
+  pulseBox(false);
+  W.matchGrp.visible = true;
+  A.paper(0.3, 0.2);
+  hint(TEXTES.frotter, 260);
+}
+
+// Frottement : on suit la vitesse du pointeur au-dessus de la boîte.
+let strikeEnergy = 0;
+function tryStrike(screenX, screenY, speed) {
+  if (!S.matchTaken || S.matchLit) return;
+  const b = W.toScreen(W.boxGrp.position.clone().setY(0.09));
+  const d = Math.hypot(screenX - b.x, screenY - b.y);
+  const near = Math.min(innerWidth, innerHeight) * 0.22;
+  if (d < near) {
+    strikeEnergy += speed * 0.012;
+    if (strikeEnergy > 1) light0();
+  } else {
+    strikeEnergy *= 0.9;
+  }
+}
+function light0() {
+  if (S.matchLit) return;
+  S.matchLit = true;
+  W.matchFlame.ignite();
+  A.matchStrike();
+  setTimeout(() => A.flameCatch(), 110);
+  W.burst(W.matchGrp.position.clone().add(new THREE.Vector3(0.18, 0.03, 0)), 22, 0.7, 1.2, 0.7);
+  hint(TEXTES.allumer, 700);
+}
+
+function lightCandle(i) {
+  if (S.lit[i] || !S.matchLit) return;
+  S.lit[i] = true;
+  const c = W.candles[i];
+  c.lit = true;
+  c.flame.ignite();
+  A.flameCatch();
+  A.bell(i * 2 + 2, 0.26);
+  A.duckMusic(0.07, 0.15, 2.2);
+  W.burst(c.grp.position.clone().setY(c.top), 14, 0.35, 0.9, 0.55);
+
+  // révèle le texte de la niche
+  const dm = W.dateMeshes[i], cm = W.capMeshes[i];
+  W.tween(cm.material, 'opacity', 0.75, 1.1);
+  setTimeout(() => W.tween(dm.material, 'opacity', 1, 1.5), 260);
+
+  const reste = S.lit.filter((v) => !v).length;
+  if (reste > 0) hint(TEXTES.allumerReste(reste), 900);
+  else finDesBougies();
+}
+
+async function finDesBougies() {
+  S.phase = 'transition';
+  hint('');
+  A.sparkle(6);
+  await sleep(1100);
+  $('#datecard').classList.add('on');
+  A.bell(9, 0.3);
+  await sleep(2600);
+  // l'allumette s'éteint et disparaît
+  W.matchFlame.snuff();
+  A.blow();
+  W.tween(W.matchGrp.position, 'y', -0.4, 1.2);
+  await sleep(1000);
+  W.matchGrp.visible = false;
+  $('#datecard').classList.remove('on');
+  await sleep(600);
+  acteDeux();
+}
+
+// ── Acte 2 : l'enveloppe ─────────────────────────────────────────────────────
+async function acteDeux() {
+  S.phase = 'montee';
+  W.envGrp.visible = true;
+  W.envGrp.position.set(0, 0.02, 0.95);
+  W.envGrp.rotation.x = -Math.PI / 2;
+  A.paper(0.9, 0.3);
+  // elle se soulève de la table et se tourne vers vous
+  W.tween(W.envGrp.position, 'y', 0.80, 1.9);
+  W.tween(W.envGrp.position, 'z', 0.42, 1.9);
+  W.tween(W.envGrp.rotation, 'x', -0.14, 2.0);
+  W.keyState.on = 1;
+  W.setCamera(0, -0.5, -1.5, 0, -0.52, 0.5);
+  await sleep(1500);
+  A.bell(6, 0.2);
+  await sleep(700);
+  S.phase = 'sceau';
+  hint(TEXTES.sceau, 100);
+  touche();
+}
+
+async function breakSeal() {
+  if (S.sealBroken) return;
+  S.sealBroken = true;
+  hint('');
+  A.waxCrack();
+  A.duckMusic(0.06, 0.15, 2.5);
+  const p = new THREE.Vector3();
+  W.sealMesh.getWorldPosition(p);
+  W.burst(p, 34, 0.9, 1.0, 0.75);
+  W.sealMesh.material.transparent = true;
+  W.tween(W.sealMesh.scale, 'x', 1.22, 0.1);
+  W.tween(W.sealMesh.scale, 'z', 1.22, 0.1);
+  setTimeout(() => {
+    W.tween(W.sealMesh.material, 'opacity', 0, 0.5);
+    W.tween(W.sealMesh.scale, 'y', 0.2, 0.5);
+    W.tween(W.sealMesh.scale, 'x', 1.5, 0.5);
+    W.tween(W.sealMesh.scale, 'z', 1.5, 0.5);
+  }, 130);
+  await sleep(430);
+  A.paper(1.0, 0.32);
+  W.tween(W.flap.rotation, 'x', -2.45, 1.4);
+  await sleep(1050);
+  W.cardGrp.visible = true;
+  S.phase = 'tirer';
+  hint(TEXTES.tirer, 250);
+  touche();
+}
+
+let pulling = false, pullStart = 0, pullBase = 0;
+async function pullCard(instant = false) {
+  if (S.cardOut) return;
+  S.cardOut = true;
+  pulling = false;
+  hint('');
+  A.paper(1.6, 0.36);
+  W.tween(W.cardTitle.material, 'opacity', 1, 1.3);
+  W.tween(W.cardGrp.position, 'y', 0.62, instant ? 1.0 : 1.5);
+  // on se rapproche pendant qu'elle sort
+  W.setCamera(0, -0.3, -1.85, 0, -0.26, 0.5);
+  await sleep(1350);
+  A.bell(5, 0.26);
+  await sleep(750);
+  acteLettre();
+}
+
+// ── Acte 2b : la lettre lisible ──────────────────────────────────────────────
+const texteEl = $('#carte-texte');
+const lignes = LETTRE.map((txt) => {
+  const el = document.createElement('span');
+  el.className = 'ligne' + (txt ? '' : ' vide');
+  el.textContent = txt;
+  el.style.display = 'none';
+  texteEl.appendChild(el);
+  return el;
+});
+
+let autoTimer = null;
+function acteLettre() {
+  S.phase = 'lettre';
+  document.body.classList.add('flou');
+  show('lettre');
+  A.music(true, 0.1);
+  S.lineIdx = 0;
+  setTimeout(nextLine, 900);
+}
+
+function nextLine() {
+  clearTimeout(autoTimer);
+  if (S.lineIdx >= lignes.length) return finLettre();
+  const el = lignes[S.lineIdx];
+  el.style.display = '';
+  void el.offsetHeight;          // force le calcul avant la transition
+  el.classList.add('on');
+  if (el.textContent) {
+    A.penStroke();
+    if (S.lineIdx % 4 === 0) A.bell(Math.min(S.lineIdx / 2, 9), 0.1);
+  }
+  S.lineIdx++;
+  // garde la dernière ligne visible
+  texteEl.scrollTo({ top: texteEl.scrollHeight, behavior: REDUCE ? 'auto' : 'smooth' });
+  const pause = el.textContent ? (REDUCE ? 900 : 2100 + Math.min(el.textContent.length * 22, 1400)) : 700;
+  autoTimer = setTimeout(nextLine, pause);
+}
+
+async function finLettre() {
+  clearTimeout(autoTimer);
+  if (S.done) return;
+  S.done = true;
+  await sleep(500);
+  $('#carte-signature').classList.add('on');
+  A.bell(11, 0.26);
+  await sleep(1600);
+  $('#carte-suite').hidden = false;
+  touche();
+}
+
+function avancerLettre(e) {
+  if (e && e.target.closest('button') && e.currentTarget !== e.target) return;
+  touche();
+  if (S.phase !== 'lettre') return;
+  if (S.lineIdx < lignes.length) nextLine();
+  else finLettre();
+}
+$('#suite').addEventListener('click', avancerLettre);
+// toucher la carte elle-même fait aussi avancer, sauf sur un bouton
+$('#carte').addEventListener('click', (e) => {
+  if (e.target.closest('#carte-suite')) return;
+  avancerLettre(null);
+});
+$('#apres').addEventListener('click', () => { touche(); acteTrois(); });
+
+// ── Acte 3 : le vœu ──────────────────────────────────────────────────────────
+async function acteTrois() {
+  S.phase = 'voeu';
+  clearTimeout(autoTimer);
+  hideAll();
+  document.body.classList.remove('flou');
+  // l'enveloppe se retire par le haut
+  W.tween(W.envGrp.position, 'y', 2.8, 1.2);
+  W.tween(W.cardTitle.material, 'opacity', 0, 0.8);
+  await sleep(950);
+  W.envGrp.visible = false;
+
+  // la caméra descend sur la table, le gâteau arrive
+  W.keyState.on = 0.3;
+  W.setCamera(0, -0.72, -1.95, 0, -0.74, 1.25);
+  W.cakeGrp.visible = true;
+  W.cakeGrp.scale.setScalar(0.001);
+  W.tweenScale(W.cakeGrp, 1.0, 1.4);
+  A.paper(0.6, 0.2);
+  await sleep(1300);
+  // les bougies du gâteau s'allument une par une
+  for (let i = 0; i < W.cakeFlames.length; i++) {
+    W.cakeFlames[i].ignite();
+    A.flameCatch(); A.bell(i * 3 + 3, 0.2);
+    W.burst(W.cakeGrp.position.clone().setY(0.95), 8, 0.2, 0.6, 0.4);
+    await sleep(340);
+  }
+  await sleep(700);
+  show('final');
+  A.music(true, 0.17);
+  touche();
+}
+
+$('#souffler').addEventListener('click', async () => {
+  touche();
+  if (S.phase !== 'voeu') return;
+  S.phase = 'fin';
+  hideAll();
+  await sleep(450);
+  A.blow();
+  A.duckMusic(0.05, 0.19, 3.4);
+  // seules les bougies du gâteau s'éteignent : la pièce garde sa lumière
+  W.cakeFlames.forEach((f, i) => setTimeout(() => f.snuff(), i * 150));
+  const p = W.cakeGrp.position.clone().setY(0.98);
+  W.burst(p, 46, 0.7, 1.1, 0.55);
+  await sleep(1100);
+  // puis la pièce s'embrase
+  A.sparkle(24);
+  W.candles.forEach((c) => c.flame.target = 1);
+  for (let i = 0; i < 6; i++) {
+    W.burst(new THREE.Vector3((Math.random() - 0.5) * 2.8, 1.5 + Math.random() * 1.2, -0.3), 34, 1.6, 0.7, 1.25);
+    await sleep(190);
+  }
+  W.keyState.on = 0.35;
+  W.setCamera(0, -0.46, -1.35, 0, -0.52, 0.85);
+  await sleep(1500);
+  show('fin');
+  A.music(true, 0.2);
+  touche();
+});
+
+$('#rejouer').addEventListener('click', () => location.reload());
+
+// ── Interaction pointeur ─────────────────────────────────────────────────────
+let lastP = { x: 0, y: 0, t: 0 };
+const matchTarget = new THREE.Vector3(1.15, 0.085, 0.62);
+
+function movePointer(x, y) {
+  const now = performance.now();
+  const dt = Math.max(now - lastP.t, 1);
+  const speed = Math.hypot(x - lastP.x, y - lastP.y) / dt * 16;
+  lastP = { x, y, t: now };
+
+  if (S.phase === 'allumette' && S.matchTaken) {
+    const p = W.screenToTable(x, y, 0.5);
+    matchTarget.set(
+      THREE.MathUtils.clamp(p.x, -2.1, 2.1),
+      THREE.MathUtils.clamp(0.46 + (innerHeight / 2 - y) / innerHeight * 1.5, 0.12, 1.35),
+      THREE.MathUtils.clamp(p.z, -0.8, 1.2)
+    );
+    if (!S.matchLit) tryStrike(x, y, speed);
+    else checkCandles(x, y);
+  }
+  if (S.phase === 'tirer' && pulling) {
+    const d = (pullStart - y) / innerHeight;
+    W.cardGrp.position.y = Math.max(0, pullBase + d * 1.4);
+    if (W.cardGrp.position.y > 0.36) pullCard();
+  }
+}
+
+function checkCandles(x, y) {
+  const near = Math.min(innerWidth, innerHeight) * 0.13;
+  W.candles.forEach((c, i) => {
+    if (S.lit[i]) return;
+    const s = W.toScreen(c.grp.position.clone().setY(c.top));
+    if (Math.hypot(x - s.x, y - s.y) < near) lightCandle(i);
+  });
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  touche();
+  const hit = W.pick(e.clientX, e.clientY);
+  lastP = { x: e.clientX, y: e.clientY, t: performance.now() };
+
+  if (S.phase === 'allumette') {
+    if (!S.matchTaken) { takeMatch(); movePointer(e.clientX, e.clientY); return; }
+    if (S.matchLit && hit && hit.name.startsWith('candle')) { lightCandle(+hit.name.slice(6)); return; }
+    if (!S.matchLit && hit && hit.name === 'matchbox') { strikeEnergy += 0.5; }
+  }
+  if (S.phase === 'sceau' && hit && (hit.name === 'seal' || hit.name === 'envelope')) { breakSeal(); return; }
+  if (S.phase === 'sceau') { breakSeal(); return; }
+  if (S.phase === 'tirer') { pulling = true; pullStart = e.clientY; pullBase = W.cardGrp.position.y; }
+});
+
+canvas.addEventListener('pointermove', (e) => { movePointer(e.clientX, e.clientY); }, { passive: true });
+
+canvas.addEventListener('pointerup', (e) => {
+  touche();
+  if (S.phase === 'tirer' && pulling) {
+    pulling = false;
+    if (W.cardGrp.position.y > 0.1) pullCard();
+    else W.tween(W.cardGrp.position, 'y', 0, 0.5);
+  }
+});
+canvas.addEventListener('pointercancel', () => { pulling = false; });
+
+// clavier : tout se fait aussi à la touche Entrée / Espace
+window.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  if (document.activeElement && document.activeElement.tagName === 'BUTTON') return;
+  e.preventDefault();
+  touche();
+  avancerSansSouris();
+});
+
+function avancerSansSouris() {
+  if (S.phase === 'allumette') {
+    if (!S.matchTaken) return takeMatch();
+    if (!S.matchLit) return light0();
+    const i = S.lit.findIndex((v) => !v);
+    if (i >= 0) return lightCandle(i);
+  }
+  if (S.phase === 'sceau') return breakSeal();
+  if (S.phase === 'tirer') return pullCard(true);
+  if (S.phase === 'lettre') return S.lineIdx < lignes.length ? nextLine() : finLettre();
+}
+
+// ── Filet de sécurité : personne ne doit rester bloqué ───────────────────────
+setInterval(() => {
+  const idle = (performance.now() - lastInteraction) / 1000;
+  if (idle > 16 && idle < 17.2) {
+    if (S.phase === 'allumette' && !S.matchTaken) hint('Touchez la boîte en bas à droite');
+    else if (S.phase === 'allumette' && !S.matchLit) hint('Glissez le doigt sur la boîte');
+    else if (S.phase === 'allumette') hint('Touchez une bougie');
+    else if (S.phase === 'sceau') hint('Touchez le sceau doré');
+    else if (S.phase === 'tirer') hint('Glissez vers le haut');
+  }
+  if (idle > 30) { lastInteraction = performance.now(); avancerSansSouris(); }
+}, 1000);
+
+// ── Animation des halos d'invitation ─────────────────────────────────────────
+(function haloLoop() {
+  requestAnimationFrame(haloLoop);
+  const t = W.time;
+  const puls = 0.35 + Math.sin(t * 2.2) * 0.2;
+  if (S.phase === 'allumette' && !S.matchTaken) {
+    hintGlow.position.copy(W.boxGrp.position).setY(0.12);
+    hintGlow.material.opacity = puls * 0.7;
+    hintGlow.scale.setScalar(0.7 + Math.sin(t * 2.2) * 0.12);
+  } else if (S.phase === 'sceau' && !S.sealBroken) {
+    W.sealMesh.getWorldPosition(hintGlow.position);
+    hintGlow.material.opacity = puls * 0.85;
+    hintGlow.scale.setScalar(0.5 + Math.sin(t * 2.2) * 0.1);
+    W.sealMesh.material.emissiveIntensity = 0.25 + puls * 0.5;
+  } else {
+    hintGlow.material.opacity += (0 - hintGlow.material.opacity) * 0.08;
+  }
+  // l'allumette rejoint le doigt en douceur
+  if (W.matchGrp.visible) {
+    W.matchGrp.position.lerp(matchTarget, 0.22);
+    W.matchGrp.rotation.z = -0.35 + Math.sin(t * 1.6) * 0.04;
+    W.matchGrp.rotation.y = -0.33;
+  }
+})();
+
+// la carte reste lisible même si l'écran tourne
+window.addEventListener('orientationchange', () => setTimeout(() => W.resize(), 220));
+
+// Accès console pour les tests automatisés (sans effet pour la visiteuse).
+window.__W = W; window.__S = S;

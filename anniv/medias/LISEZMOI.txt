@@ -1,0 +1,6 @@
+Déposez ici la photo du final (jpg ou png, carrée de préférence),
+puis écrivez son nom dans js/contenu.js, à la ligne PHOTO.
+
+Exemple : un fichier nommé elle.jpg  ->  export const PHOTO = 'elle.jpg';
+
+Sans photo, l'écran de fin s'affiche sans cadre : c'est prévu, ça reste propre.

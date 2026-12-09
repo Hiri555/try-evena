@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#06040c">
+<title>Joyeux anniversaire</title>
+<meta name="description" content="Une lettre à la lueur des bougies.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="Joyeux anniversaire">
+<meta property="og:description" content="Une lettre à la lueur des bougies.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="apercu.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="apercu.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%95%AF%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="grainy" aria-hidden="true"></div>
+
+<main id="ui">
+
+  <!-- Seuil -->
+  <section id="seuil" class="screen on">
+    <div class="seuil-in">
+      <span class="ornement" aria-hidden="true"></span>
+      <p class="kicker">Une lettre à la lueur des bougies</p>
+      <p class="pour">Pour</p>
+      <h1 class="nom" id="nom">—</h1>
+      <button id="entrer" class="cta">
+        <span class="cta-l"></span><span class="cta-t">Touchez pour entrer</span><span class="cta-l"></span>
+      </button>
+      <p class="murmure">Mettez le son.</p>
+    </div>
+  </section>
+
+  <!-- Indications flottantes -->
+  <p id="hint" class="hint" role="status" aria-live="polite"></p>
+
+  <!-- Bandeau de date, une fois les bougies allumées -->
+  <div id="datecard" class="datecard" aria-hidden="true">
+    <span class="dc-l"></span><span id="dc-t">—</span><span class="dc-l"></span>
+  </div>
+
+  <!-- La lettre -->
+  <section id="lettre" class="screen">
+    <article class="carte" id="carte">
+      <div class="carte-bord" aria-hidden="true"></div>
+      <header class="carte-tete">
+        <span class="fleuron" aria-hidden="true"></span>
+        <h2 class="carte-titre">Joyeux anniversaire</h2>
+        <p class="carte-dest" id="carte-dest">—</p>
+      </header>
+      <div class="carte-texte" id="carte-texte"></div>
+      <p class="carte-signature" id="carte-signature"></p>
+      <div class="carte-suite" id="carte-suite" hidden>
+        <button id="apres" class="cta petite"><span class="cta-t">Et puis…</span></button>
+      </div>
+    </article>
+    <button id="suite" class="tapzone" aria-label="Ligne suivante"></button>
+  </section>
+
+  <!-- Final -->
+  <section id="final" class="screen">
+    <div class="final-in">
+      <p class="final-k">Il ne manque plus que ça</p>
+      <h2 class="final-t" id="final-t">Fais un vœu</h2>
+      <button id="souffler" class="cta"><span class="cta-l"></span><span class="cta-t">Souffle les bougies</span><span class="cta-l"></span></button>
+    </div>
+  </section>
+
+  <!-- Dédicace finale -->
+  <section id="fin" class="screen">
+    <div class="fin-in">
+      <figure class="polaroid" id="polaroid">
+        <div class="polaroid-img" id="polaroid-img"><span class="polaroid-vide">votre photo ici</span></div>
+        <figcaption id="polaroid-cap">11 · 12 · 2026</figcaption>
+      </figure>
+      <h2 class="fin-t">Joyeux anniversaire</h2>
+      <p class="fin-n" id="fin-n">—</p>
+      <p class="fin-s" id="fin-s"></p>
+      <button id="rejouer" class="cta petite"><span class="cta-t">Revivre la soirée</span></button>
+    </div>
+  </section>
+
+  <!-- Son -->
+  <button id="son" class="son" aria-label="Couper le son" hidden>
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="sp" d="M4 9v6h4l5 4V5L8 9H4z"/><g class="sw"><path d="M16.5 8.5a5 5 0 010 7"/><path d="M19 6a8.5 8.5 0 010 12"/></g><path class="sx" d="M17 9.5l5 5m0-5l-5 5"/></svg>
+  </button>
+
+  <noscript>
+    <div class="noscript">
+      <h1>Joyeux anniversaire</h1>
+      <p>Cette carte a besoin de JavaScript pour s'animer. Activez-le, ou ouvrez le lien dans un autre navigateur.</p>
+    </div>
+  </noscript>
+</main>
+
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js" } }
+</script>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
