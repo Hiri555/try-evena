@@ -285,3 +285,17 @@ body.flou #scene{filter:blur(9px) brightness(.46) saturate(.85)}
   width:calc(var(--u)*1.6);height:calc(var(--u)*1.6);border:0;cursor:pointer;border-radius:50%;
   background:rgba(246,227,184,.1);color:var(--or-p);font-size:calc(var(--u)*1.1);line-height:1;
   box-shadow:inset 0 0 0 1px rgba(232,192,122,.4)}
+
+/* ── La dernière voix, scellée jusqu'à ce que les autres aient parlé ────── */
+.voix-c.scelle{cursor:default}
+.voix-c.scelle .voix-v{filter:grayscale(1) brightness(.34) blur(2px);
+  box-shadow:0 4px 16px rgba(0,0,0,.5),inset 0 0 0 1px rgba(232,192,122,.3)}
+.voix-c.scelle:hover .voix-v{transform:none}
+.voix-c.scelle .voix-play{background:none;box-shadow:none}
+.voix-c.scelle .voix-play::before{display:none}
+.voix-c.scelle .voix-play::after{content:'';width:calc(var(--u)*.52);height:calc(var(--u)*.42);
+  border-radius:1px;background:var(--or);box-shadow:0 calc(var(--u)*-.3) 0 calc(var(--u)*-.17) var(--or),
+    0 calc(var(--u)*-.17) 0 calc(var(--u)*-.17) var(--or);opacity:.85}
+.voix-c:not(.scelle) .voix-v{animation:deverrou .9s ease both}
+@keyframes deverrou{0%{filter:grayscale(1) brightness(.34) blur(2px)}100%{filter:none}}
+@media (prefers-reduced-motion:reduce){.voix-c:not(.scelle) .voix-v{animation:none}}

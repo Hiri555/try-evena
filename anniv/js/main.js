@@ -403,6 +403,7 @@ $('#apres').addEventListener('click', () => { touche(); acteVoix(); });
 if (PHOTO_LETTRE && PHOTO_LETTRE.fichier) {
   $('#cp-img').style.backgroundImage = `url("medias/${PHOTO_LETTRE.fichier}")`;
   if (PHOTO_LETTRE.legende) $('#cp-cap').textContent = PHOTO_LETTRE.legende;
+  else $('#cp-cap').remove();
 } else {
   $('#carte-photo').remove();
 }
@@ -423,7 +424,7 @@ const cartesVoix = VOIX.map((v, i) => {
     vid.src = 'medias/' + v.fichier + '#t=0.6';
     vid.muted = true; vid.playsInline = true; vid.preload = 'metadata';
     b.querySelector('.voix-v').prepend(vid);
-    b.addEventListener('click', () => ouvrirVoix(i));
+    b.addEventListener('click', () => { if (!b.classList.contains('scelle')) ouvrirVoix(i); });
   } else {
     b.disabled = true;
     b.setAttribute('aria-label', v.nom + ' — vidéo à venir');
@@ -431,6 +432,20 @@ const cartesVoix = VOIX.map((v, i) => {
   grille.appendChild(b);
   return b;
 });
+
+// la dernière voix ferme la marche : elle ne s'ouvre qu'après les autres
+const derniere = cartesVoix.filter((c) => !c.disabled).pop();
+if (derniere && cartesVoix.filter((c) => !c.disabled).length > 1) {
+  derniere.classList.add('scelle');
+  derniere.querySelector('.voix-m').textContent = 'le dernier mot';
+}
+function ouvrirDerniere() {
+  if (!derniere || !derniere.classList.contains('scelle')) return;
+  derniere.classList.remove('scelle');
+  A.waxCrack();
+  setTimeout(() => A.chime(0.2), 220);
+  hint('Il reste une voix', 400);
+}
 
 let voixVues = 0, soupapeVoix = null;
 async function acteVoix() {
@@ -460,14 +475,16 @@ async function acteVoix() {
     hint(TEXTES.voixHint, 600);
     // soupape : personne ne reste enfermé ici, même sans regarder les vidéos
     clearTimeout(soupapeVoix);
-    soupapeVoix = setTimeout(() => { $('#voix-apres').hidden = false; }, 90000);
+    soupapeVoix = setTimeout(() => { ouvrirDerniere(); $('#voix-apres').hidden = false; }, 90000);
   }
   touche();
 }
 
 const player = $('#player'), playerV = $('#player-v');
+let voixOuverte = -1;   // l'index, jamais le nom : deux personnes peuvent le partager
 function ouvrirVoix(i) {
   touche();
+  voixOuverte = i;
   const v = VOIX[i];
   playerV.src = 'medias/' + v.fichier;
   $('#player-c').textContent = v.nom;
@@ -489,13 +506,14 @@ $('#player-fermer').addEventListener('click', () => { marquerVue(); fermerVoix()
 player.addEventListener('click', (e) => { if (e.target === player) { marquerVue(); fermerVoix(); } });
 
 function marquerVue() {
-  const nom = $('#player-c').textContent;
-  const i = VOIX.findIndex((v) => v.nom === nom);
+  const i = voixOuverte;
+  voixOuverte = -1;
   if (i < 0 || cartesVoix[i].classList.contains('vu')) return;
   cartesVoix[i].classList.add('vu');
   A.sparkle(6);
   voixVues++;
   const jouables = cartesVoix.filter((c) => !c.disabled).length;
+  if (derniere && voixVues >= jouables - 1) ouvrirDerniere();
   if (voixVues >= jouables && $('#voix-apres').hidden) {
     clearTimeout(soupapeVoix);
     $('#voix-apres').hidden = false;

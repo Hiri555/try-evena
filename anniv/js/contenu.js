@@ -51,13 +51,12 @@ export const PHOTO = '';
 
 // ── Les deux portraits, au bas de la lettre ─────────────────────────────────
 // Déposez les fichiers dans medias/ et mettez leur nom ici. '' = cadre vide.
-export const PHOTO_LETTRE = { fichier: 'elle-et-moi.jpg', legende: 'Elle & lui' };
+export const PHOTO_LETTRE = { fichier: 'elle-et-moi.jpg', legende: '' };
 
 // ── Les voix de la famille, après la lettre ─────────────────────────────────
 // Une entrée par vidéo. Déposez les fichiers .mp4 dans medias/.
 // Laissez fichier: '' pour garder la place en attendant la vidéo.
 export const VOIX = [
-  { nom: 'Ta grande sœur', fichier: 'grande-soeur-rokhaya.mp4', mot: 'Rokhaya' },
   { nom: 'Ta tante',       fichier: 'tante.mp4',                mot: 'a pris la parole' },
   { nom: 'Ta cousine',     fichier: 'cousine-awa.mp4',          mot: 'Awa' },
   { nom: 'Ta cousine',     fichier: 'cousine-france.mp4',       mot: 'depuis la France' },
@@ -65,6 +64,8 @@ export const VOIX = [
   { nom: 'Aminata',        fichier: 'aminata.mp4',              mot: 'camarade de classe' },
   { nom: 'Fatou Kiné',     fichier: 'fatou-kine.mp4',           mot: 'camarade de classe' },
   { nom: 'Ta camarade',    fichier: 'camarade-de-classe.mp4',   mot: 'de classe' },
+  // la grande sœur ferme la marche : c'est elle le dernier mot
+  { nom: 'Ta grande sœur', fichier: 'grande-soeur-rokhaya.mp4', mot: 'Rokhaya' },
 ];
 
 export const TEXTES = {
