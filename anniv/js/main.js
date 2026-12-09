@@ -717,4 +717,4 @@ setInterval(() => {
 window.addEventListener('orientationchange', () => setTimeout(() => W.resize(), 220));
 
 // Accès console pour les tests automatisés (sans effet pour la visiteuse).
-window.__W = W; window.__S = S;
+window.__W = W; window.__S = S; window.__LETTRE = LETTRE;
