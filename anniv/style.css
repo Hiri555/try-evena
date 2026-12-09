@@ -109,7 +109,7 @@ body.flou #scene{filter:blur(9px) brightness(.46) saturate(.85)}
 .carte-dest{font-size:calc(var(--u)*.6);letter-spacing:.3em;text-transform:uppercase;
   color:#9a7c4e;margin-top:calc(var(--u)*.2)}
 
-.carte-texte{flex:1 1 auto;min-height:0;flex-basis:0;overflow-y:auto;overscroll-behavior:contain;
+.carte-texte{flex:1 1 auto;min-height:min(9em,46dvh);overflow-y:auto;overscroll-behavior:contain;
   display:flex;flex-direction:column;justify-content:flex-start;
   margin-top:calc(var(--u)*.95);padding-right:.4em;
   scrollbar-width:thin;scrollbar-color:rgba(160,120,60,.4) transparent;position:relative;z-index:1}
