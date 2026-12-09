@@ -143,7 +143,7 @@ function takeMatch() {
 }
 
 // Frottement : on suit la vitesse du pointeur au-dessus de la boîte.
-let strikeEnergy = 0;
+let strikeEnergy = 0, attenteFrottement = null, attenteTirage = null;
 function tryStrike(screenX, screenY, speed) {
   if (!S.matchTaken || S.matchLit) return;
   const b = W.toScreen(W.boxGrp.position.clone().setY(0.09));
@@ -151,6 +151,7 @@ function tryStrike(screenX, screenY, speed) {
   const near = Math.min(innerWidth, innerHeight) * 0.22;
   if (d < near) {
     strikeEnergy += speed * 0.012;
+    if (speed > 6) clearTimeout(attenteFrottement);   // elle frotte : on la laisse faire
     if (strikeEnergy > 1) light0();
   } else {
     strikeEnergy *= 0.9;
@@ -609,18 +610,40 @@ function movePointer(x, y) {
   }
   if (S.phase === 'tirer' && pulling) {
     const d = (pullStart - y) / innerHeight;
+    if (Math.abs(d) > 0.02) clearTimeout(attenteTirage);   // elle tire : on la laisse faire
     W.cardGrp.position.y = Math.max(0, pullBase + d * 1.4);
     if (W.cardGrp.position.y > 0.36) pullCard();
   }
 }
 
 function checkCandles(x, y) {
-  const near = Math.min(innerWidth, innerHeight) * 0.13;
+  const near = Math.min(innerWidth, innerHeight) * 0.20;
   W.candles.forEach((c, i) => {
     if (S.lit[i]) return;
     const s = W.toScreen(c.grp.position.clone().setY(c.top));
     if (Math.hypot(x - s.x, y - s.y) < near) lightCandle(i);
   });
+}
+
+// la bougie éteinte la plus proche du doigt, à portée raisonnable
+function bougieLaPlusProche(x, y) {
+  const portee = Math.min(innerWidth, innerHeight) * 0.42;
+  let best = -1, bd = Infinity;
+  W.candles.forEach((c, i) => {
+    if (S.lit[i]) return;
+    const s = W.toScreen(c.grp.position.clone().setY(c.top));
+    const d = Math.hypot(x - s.x, y - s.y);
+    if (d < bd) { bd = d; best = i; }
+  });
+  return bd < portee ? best : -1;
+}
+
+// la flamme se déplace jusqu'à la mèche, puis la bougie prend
+function viserBougie(i) {
+  if (S.lit[i] || !S.matchLit) return;
+  const c = W.candles[i];
+  matchTarget.set(c.grp.position.x + 0.1, c.top + 0.03, c.grp.position.z + 0.06);
+  setTimeout(() => lightCandle(i), 300);
 }
 
 canvas.addEventListener('pointerdown', (e) => {
@@ -630,12 +653,22 @@ canvas.addEventListener('pointerdown', (e) => {
 
   if (S.phase === 'allumette') {
     if (!S.matchTaken) { takeMatch(); movePointer(e.clientX, e.clientY); return; }
-    if (S.matchLit && hit && hit.name.startsWith('candle')) { lightCandle(+hit.name.slice(6)); return; }
-    if (!S.matchLit && hit && hit.name === 'matchbox') { strikeEnergy += 0.5; }
+    if (!S.matchLit) {
+      // un toucher suffit : on frotte pour le plaisir, pas par obligation
+      movePointer(e.clientX, e.clientY);
+      attenteFrottement = setTimeout(() => { if (!S.matchLit) light0(); }, 240);
+      return;
+    }
+    // la flamme rejoint la bougie visée, ou la plus proche, puis l'allume
+    const i = (hit && hit.name.startsWith('candle')) ? +hit.name.slice(6) : bougieLaPlusProche(e.clientX, e.clientY);
+    if (i >= 0) { viserBougie(i); return; }
   }
-  if (S.phase === 'sceau' && hit && (hit.name === 'seal' || hit.name === 'envelope')) { breakSeal(); return; }
   if (S.phase === 'sceau') { breakSeal(); return; }
-  if (S.phase === 'tirer') { pulling = true; pullStart = e.clientY; pullBase = W.cardGrp.position.y; }
+  if (S.phase === 'tirer') {
+    pulling = true; pullStart = e.clientY; pullBase = W.cardGrp.position.y;
+    // un simple toucher sort la carte : glisser reste possible, jamais obligatoire
+    attenteTirage = setTimeout(() => { if (!S.cardOut) pullCard(true); }, 260);
+  }
 });
 
 canvas.addEventListener('pointermove', (e) => { movePointer(e.clientX, e.clientY); }, { passive: true });
@@ -644,8 +677,7 @@ canvas.addEventListener('pointerup', (e) => {
   touche();
   if (S.phase === 'tirer' && pulling) {
     pulling = false;
-    if (W.cardGrp.position.y > 0.1) pullCard();
-    else W.tween(W.cardGrp.position, 'y', 0, 0.5);
+    if (W.cardGrp.position.y > 0.1) { clearTimeout(attenteTirage); pullCard(); }
   }
 });
 canvas.addEventListener('pointercancel', () => { pulling = false; });
@@ -678,11 +710,11 @@ setInterval(() => {
   if (!player.hidden) { lastInteraction = performance.now(); return; }  // une vidéo tourne
   const idle = (performance.now() - lastInteraction) / 1000;
   if (idle > 16 && idle < 17.2) {
-    if (S.phase === 'allumette' && !S.matchTaken) hint('Touchez la boîte en bas à droite');
-    else if (S.phase === 'allumette' && !S.matchLit) hint('Glissez le doigt sur la boîte');
+    if (S.phase === 'allumette' && !S.matchTaken) hint('Touchez la boîte, en bas à droite');
+    else if (S.phase === 'allumette' && !S.matchLit) hint('Touchez n\'importe où pour l\'allumer');
     else if (S.phase === 'allumette') hint('Touchez une bougie');
     else if (S.phase === 'sceau') hint('Touchez le sceau doré');
-    else if (S.phase === 'tirer') hint('Glissez vers le haut');
+    else if (S.phase === 'tirer') hint('Touchez la carte');
     else if (S.phase === 'voix') hint(TEXTES.voixHint);
   }
   if (idle > 30) { lastInteraction = performance.now(); avancerSansSouris(); }
