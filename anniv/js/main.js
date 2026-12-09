@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { createWorld, clamp01 } from './world.js';
 import * as A from './audio.js';
 import * as T from './tex.js';
-import { ELLE, DATE, LETTRE, SIGNATURE, PHOTO, TEXTES } from './contenu.js';
+import { ELLE, DATE, LETTRE, SIGNATURE, PHOTO, PORTRAITS, VOIX, TEXTES } from './contenu.js';
 
 const $ = (s) => document.querySelector(s);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -318,7 +318,15 @@ async function finLettre() {
   await sleep(500);
   $('#carte-signature').classList.add('on');
   A.bell(11, 0.26);
-  await sleep(1600);
+  await sleep(1400);
+  // les deux portraits se posent au bas de la lettre
+  const duo = $('#carte-duo');
+  duo.hidden = false;
+  void duo.offsetHeight;
+  duo.classList.add('on');
+  A.paper(0.5, 0.14);
+  texteEl.scrollTo({ top: texteEl.scrollHeight, behavior: REDUCE ? 'auto' : 'smooth' });
+  await sleep(1500);
   $('#carte-suite').hidden = false;
   touche();
 }
@@ -336,14 +344,117 @@ $('#carte').addEventListener('click', (e) => {
   if (e.target.closest('#carte-suite')) return;
   avancerLettre(null);
 });
-$('#apres').addEventListener('click', () => { touche(); acteTrois(); });
+$('#apres').addEventListener('click', () => { touche(); acteVoix(); });
 
-// ── Acte 3 : le vœu ──────────────────────────────────────────────────────────
-async function acteTrois() {
+// ── Les portraits ────────────────────────────────────────────────────────────
+function poserPortrait(id, conf) {
+  const im = $(id), cap = $(id + '-c');
+  if (conf && conf.legende) cap.textContent = conf.legende;
+  if (conf && conf.fichier) im.style.backgroundImage = `url("medias/${conf.fichier}")`;
+  else im.classList.add('vide');
+}
+poserPortrait('#duo-elle', PORTRAITS.elle);
+poserPortrait('#duo-lui', PORTRAITS.lui);
+
+// ── Acte 3 : les voix de la famille ─────────────────────────────────────────
+const grille = $('#voix-grille');
+const cartesVoix = VOIX.map((v, i) => {
+  const b = document.createElement('button');
+  b.className = 'voix-c';
+  b.type = 'button';
+  b.innerHTML = '<span class="voix-v"><span class="voix-play"></span></span>'
+    + '<span class="voix-n"></span>';
+  b.querySelector('.voix-n').append(v.nom, Object.assign(document.createElement('span'),
+    { className: 'voix-m', textContent: v.mot || '' }));
+  if (v.fichier) {
+    // une image fixe de la vidéo sert de vignette, sans la charger entièrement
+    const vid = document.createElement('video');
+    vid.src = 'medias/' + v.fichier + '#t=0.6';
+    vid.muted = true; vid.playsInline = true; vid.preload = 'metadata';
+    b.querySelector('.voix-v').prepend(vid);
+    b.addEventListener('click', () => ouvrirVoix(i));
+  } else {
+    b.disabled = true;
+    b.setAttribute('aria-label', v.nom + ' — vidéo à venir');
+  }
+  grille.appendChild(b);
+  return b;
+});
+
+let voixVues = 0;
+async function acteVoix() {
+  S.phase = 'voix';
+  clearTimeout(autoTimer);
+  hideAll();
+  document.body.classList.remove('flou');
+  $('#voix-k').textContent = TEXTES.voixK;
+  $('#voix-t').textContent = TEXTES.voixT;
+  $('#voix-apres').querySelector('.cta-t').textContent = TEXTES.voixSuite;
+  // la caméra recule, la pièce reste allumée derrière
+  W.keyState.on = 0.55;
+  W.setCamera(0, -0.30, -1.10, 0, -0.30, 0.55);
+  W.envGrp.visible = false;
+  await sleep(500);
+  show('voix');
+  A.music(true, 0.14);
+  // les visages arrivent un par un
+  for (const c of cartesVoix) {
+    c.classList.add('on');
+    A.bell(cartesVoix.indexOf(c) * 2 + 2, 0.08);
+    await sleep(REDUCE ? 60 : 190);
+  }
+  const jouables = cartesVoix.filter((c) => !c.disabled).length;
+  if (!jouables) $('#voix-apres').hidden = false;
+  else hint(TEXTES.voixHint, 600);
+  touche();
+}
+
+const player = $('#player'), playerV = $('#player-v');
+function ouvrirVoix(i) {
+  touche();
+  const v = VOIX[i];
+  playerV.src = 'medias/' + v.fichier;
+  $('#player-c').textContent = v.nom;
+  player.hidden = false;
+  A.duckMusic(0.03, 0.14, 1);
+  playerV.currentTime = 0;
+  playerV.play().catch(() => {});
+}
+function fermerVoix() {
+  playerV.pause();
+  playerV.removeAttribute('src');
+  playerV.load();
+  player.hidden = true;
+  A.music(true, 0.14);
+  touche();
+}
+playerV.addEventListener('ended', () => { marquerVue(); fermerVoix(); });
+$('#player-fermer').addEventListener('click', () => { marquerVue(); fermerVoix(); });
+player.addEventListener('click', (e) => { if (e.target === player) { marquerVue(); fermerVoix(); } });
+
+function marquerVue() {
+  const nom = $('#player-c').textContent;
+  const i = VOIX.findIndex((v) => v.nom === nom);
+  if (i < 0 || cartesVoix[i].classList.contains('vu')) return;
+  cartesVoix[i].classList.add('vu');
+  A.sparkle(6);
+  voixVues++;
+  const jouables = cartesVoix.filter((c) => !c.disabled).length;
+  if (voixVues >= jouables && $('#voix-apres').hidden) {
+    $('#voix-apres').hidden = false;
+    A.bell(13, 0.2);
+    hint('', 0);
+  }
+}
+$('#voix-apres').addEventListener('click', () => { touche(); acteQuatre(); });
+
+// ── Acte 4 : le vœu ─────────────────────────────────────────────────────────
+async function acteQuatre() {
   S.phase = 'voeu';
   clearTimeout(autoTimer);
   hideAll();
   document.body.classList.remove('flou');
+  if (!player.hidden) fermerVoix();
   // l'enveloppe se retire par le haut
   W.tween(W.envGrp.position, 'y', 2.8, 1.2);
   W.tween(W.cardTitle.material, 'opacity', 0, 0.8);
@@ -483,10 +594,13 @@ function avancerSansSouris() {
   if (S.phase === 'sceau') return breakSeal();
   if (S.phase === 'tirer') return pullCard(true);
   if (S.phase === 'lettre') return S.lineIdx < lignes.length ? nextLine() : finLettre();
+  // sur l'écran des voix, on ne force rien : on ouvre seulement la suite
+  if (S.phase === 'voix') { $('#voix-apres').hidden = false; return; }
 }
 
 // ── Filet de sécurité : personne ne doit rester bloqué ───────────────────────
 setInterval(() => {
+  if (!player.hidden) { lastInteraction = performance.now(); return; }  // une vidéo tourne
   const idle = (performance.now() - lastInteraction) / 1000;
   if (idle > 16 && idle < 17.2) {
     if (S.phase === 'allumette' && !S.matchTaken) hint('Touchez la boîte en bas à droite');
@@ -494,6 +608,7 @@ setInterval(() => {
     else if (S.phase === 'allumette') hint('Touchez une bougie');
     else if (S.phase === 'sceau') hint('Touchez le sceau doré');
     else if (S.phase === 'tirer') hint('Glissez vers le haut');
+    else if (S.phase === 'voix') hint(TEXTES.voixHint);
   }
   if (idle > 30) { lastInteraction = performance.now(); avancerSansSouris(); }
 }, 1000);

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#06040c">
 <title>Joyeux anniversaire</title>
+<meta name="claude:search" content="Une carte d'anniversaire interactive en 3D : une pièce sombre à la lueur des bougies. On prend une allumette, on la frotte, on allume trois bougies une par une et chacune révèle un morceau de la date. Une enveloppe scellée se lève, le sceau de cire se brise, une lettre se lit ligne par ligne, puis des messages vidéo de proches, un gâteau à souffler et une dédicace. Fait avec three.js, sons synthétisés, sans aucune image ni fichier audio.">
+<link rel="artifact-thumbnail" href="apercu.jpg">
 <meta name="description" content="Une lettre à la lueur des bougies.">
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:title" content="Joyeux anniversaire">
@@ -59,12 +61,36 @@
       </header>
       <div class="carte-texte" id="carte-texte"></div>
       <p class="carte-signature" id="carte-signature"></p>
+      <div class="carte-duo" id="carte-duo" hidden>
+        <figure class="duo-p"><div class="duo-img" id="duo-elle"></div><figcaption id="duo-elle-c">Elle</figcaption></figure>
+        <span class="duo-lien" aria-hidden="true"></span>
+        <figure class="duo-p"><div class="duo-img" id="duo-lui"></div><figcaption id="duo-lui-c">Lui</figcaption></figure>
+      </div>
       <div class="carte-suite" id="carte-suite" hidden>
         <button id="apres" class="cta petite"><span class="cta-t">Et puis…</span></button>
       </div>
     </article>
     <button id="suite" class="tapzone" aria-label="Ligne suivante"></button>
   </section>
+
+  <!-- Les voix de la famille -->
+  <section id="voix" class="screen">
+    <div class="voix-in">
+      <p class="voix-k" id="voix-k">Tu n’es pas seule ce soir</p>
+      <h2 class="voix-t" id="voix-t">Ils ont tenu à être là</h2>
+      <div class="voix-grille" id="voix-grille"></div>
+      <button id="voix-apres" class="cta petite" hidden><span class="cta-t">Il reste une chose</span></button>
+    </div>
+  </section>
+
+  <!-- Lecteur vidéo -->
+  <div id="player" class="player" hidden>
+    <button id="player-fermer" class="player-x" aria-label="Fermer">&#215;</button>
+    <figure class="player-in">
+      <video id="player-v" playsinline controls preload="none"></video>
+      <figcaption id="player-c"></figcaption>
+    </figure>
+  </div>
 
   <!-- Final -->
   <section id="final" class="screen">
