@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#06040c">
 <title>Joyeux anniversaire</title>
-<meta name="claude:search" content="Une carte d'anniversaire interactive en 3D : une pièce sombre à la lueur des bougies. On prend une allumette, on la frotte, on allume trois bougies une par une et chacune révèle un morceau de la date. Une enveloppe scellée se lève, le sceau de cire se brise, une lettre se lit ligne par ligne, puis des messages vidéo de proches, un gâteau à souffler et une dédicace. Fait avec three.js, sons synthétisés, sans aucune image ni fichier audio.">
+<meta name="claude:search" content="Une carte d'anniversaire interactive en 3D : une pièce sombre à la lueur des bougies. On prend une allumette, on la frotte, on allume trois bougies une par une et chacune révèle un morceau de la date. Une enveloppe scellée se lève, le sceau de cire se brise, une lettre s'écrit à la machine, mot après mot, puis les messages vidéo des proches, un gâteau à souffler et une dédicace. Fait avec three.js, sons synthétisés, sans aucune image ni fichier audio.">
 <link rel="artifact-thumbnail" href="apercu.jpg">
-<meta name="description" content="Une lettre à la lueur des bougies.">
+<meta name="description" content="Une soirée aux chandelles, une lettre et les voix de ceux qui comptent.">
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:title" content="Joyeux anniversaire">
-<meta property="og:description" content="Une lettre à la lueur des bougies.">
+<meta property="og:description" content="Une soirée aux chandelles, une lettre et les voix de ceux qui comptent.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="apercu.jpg">
 <meta property="og:image:width" content="1200">
@@ -61,11 +61,10 @@
       </header>
       <div class="carte-texte" id="carte-texte"></div>
       <p class="carte-signature" id="carte-signature"></p>
-      <div class="carte-duo" id="carte-duo" hidden>
-        <figure class="duo-p"><div class="duo-img" id="duo-elle"></div><figcaption id="duo-elle-c">Elle</figcaption></figure>
-        <span class="duo-lien" aria-hidden="true"></span>
-        <figure class="duo-p"><div class="duo-img" id="duo-lui"></div><figcaption id="duo-lui-c">Lui</figcaption></figure>
-      </div>
+      <figure class="carte-photo" id="carte-photo" hidden>
+        <div class="cp-img" id="cp-img"></div>
+        <figcaption id="cp-cap">Elle &amp; lui</figcaption>
+      </figure>
       <div class="carte-suite" id="carte-suite" hidden>
         <button id="apres" class="cta petite"><span class="cta-t">Et puis…</span></button>
       </div>

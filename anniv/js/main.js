@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { createWorld, clamp01 } from './world.js';
 import * as A from './audio.js';
 import * as T from './tex.js';
-import { ELLE, DATE, LETTRE, SIGNATURE, PHOTO, PORTRAITS, VOIX, TEXTES } from './contenu.js';
+import { ELLE, DATE, LETTRE, SIGNATURE, PHOTO, PHOTO_LETTRE, VOIX, TEXTES } from './contenu.js';
 
 const $ = (s) => document.querySelector(s);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -284,6 +284,7 @@ const lignes = LETTRE.map((txt) => {
 });
 
 let autoTimer = null;
+let frappeTimer = null;
 function acteLettre() {
   S.phase = 'lettre';
   document.body.classList.add('flou');
@@ -293,38 +294,88 @@ function acteLettre() {
   setTimeout(nextLine, 900);
 }
 
+// La ligne s'écrit caractère par caractère, comme à la machine.
+function frapper(el, txt, fini) {
+  let i = 0;
+  el.textContent = '';
+  el.classList.add('frappe');
+  const pas = () => {
+    if (i >= txt.length) {
+      el.classList.remove('frappe');
+      A.carriage(0.17);
+      return fini();
+    }
+    const c = txt[i++];
+    el.textContent += c;
+    if (c === ' ') A.space(0.13);
+    else if (c !== ',' && c !== '.') A.key(0.19 + Math.random() * 0.07);
+    // la vitesse respire : un peu plus lent après une ponctuation
+    const d = REDUCE ? 8 : (',.;:!?'.includes(c) ? 150 : 17 + Math.random() * 17);
+    frappeTimer = setTimeout(pas, d);
+    texteEl.scrollTop = texteEl.scrollHeight;
+  };
+  pas();
+}
+
+function finirFrappe() {
+  lignes.forEach((l) => l.classList.remove('frappe'));
+  if (!frappeTimer) return false;
+  clearTimeout(frappeTimer); frappeTimer = null;
+  const el = lignes[S.lineIdx - 1];
+  const txt = LETTRE[S.lineIdx - 1];
+  if (el && el.textContent !== txt) {
+    el.textContent = txt;      // un premier toucher pose la ligne d'un coup
+    A.carriage(0.14);
+    return true;
+  }
+  return false;
+}
+
 function nextLine() {
   clearTimeout(autoTimer);
+  if (frappeTimer) { clearTimeout(frappeTimer); frappeTimer = null; }
+  // aucune ligne déjà affichée ne reste coupée en deux
+  for (let k = 0; k < S.lineIdx; k++) {
+    if (lignes[k].textContent !== LETTRE[k]) lignes[k].textContent = LETTRE[k];
+    lignes[k].classList.remove('frappe');
+  }
   if (S.lineIdx >= lignes.length) return finLettre();
   const el = lignes[S.lineIdx];
+  const txt = LETTRE[S.lineIdx];
   el.style.display = '';
-  void el.offsetHeight;          // force le calcul avant la transition
+  void el.offsetHeight;
   el.classList.add('on');
-  if (el.textContent) {
-    A.penStroke();
-    if (S.lineIdx % 4 === 0) A.bell(Math.min(S.lineIdx / 2, 9), 0.1);
-  }
   S.lineIdx++;
-  // garde la dernière ligne visible
-  texteEl.scrollTo({ top: texteEl.scrollHeight, behavior: REDUCE ? 'auto' : 'smooth' });
-  const pause = el.textContent ? (REDUCE ? 900 : 2100 + Math.min(el.textContent.length * 22, 1400)) : 700;
-  autoTimer = setTimeout(nextLine, pause);
+  if (!txt) {                       // respiration entre deux blocs
+    autoTimer = setTimeout(nextLine, 650);
+    return;
+  }
+  frappeTimer = 1;
+  frapper(el, txt, () => {
+    frappeTimer = null;
+    autoTimer = setTimeout(nextLine, REDUCE ? 250 : 400);
+  });
 }
 
 async function finLettre() {
   clearTimeout(autoTimer);
+  if (frappeTimer) { clearTimeout(frappeTimer); frappeTimer = null; }
+  lignes.forEach((l, k) => { l.textContent = LETTRE[k]; l.classList.remove('frappe'); l.style.display = ''; l.classList.add('on'); });
   if (S.done) return;
   S.done = true;
   await sleep(500);
   $('#carte-signature').classList.add('on');
-  A.bell(11, 0.26);
+  A.carriage(0.22);
+  setTimeout(() => A.chime(0.2), 260);
   await sleep(1400);
   // les deux portraits se posent au bas de la lettre
-  const duo = $('#carte-duo');
-  duo.hidden = false;
-  void duo.offsetHeight;
-  duo.classList.add('on');
-  A.paper(0.5, 0.14);
+  const ph = $('#carte-photo');
+  if (ph) {
+    ph.hidden = false;
+    void ph.offsetHeight;
+    ph.classList.add('on');
+    A.paper(0.5, 0.14);
+  }
   texteEl.scrollTo({ top: texteEl.scrollHeight, behavior: REDUCE ? 'auto' : 'smooth' });
   await sleep(1500);
   $('#carte-suite').hidden = false;
@@ -335,6 +386,8 @@ function avancerLettre(e) {
   if (e && e.target.closest('button') && e.currentTarget !== e.target) return;
   touche();
   if (S.phase !== 'lettre') return;
+  if (finirFrappe()) return;        // un premier toucher termine la ligne en cours
+  clearTimeout(autoTimer);
   if (S.lineIdx < lignes.length) nextLine();
   else finLettre();
 }
@@ -346,15 +399,13 @@ $('#carte').addEventListener('click', (e) => {
 });
 $('#apres').addEventListener('click', () => { touche(); acteVoix(); });
 
-// ── Les portraits ────────────────────────────────────────────────────────────
-function poserPortrait(id, conf) {
-  const im = $(id), cap = $(id + '-c');
-  if (conf && conf.legende) cap.textContent = conf.legende;
-  if (conf && conf.fichier) im.style.backgroundImage = `url("medias/${conf.fichier}")`;
-  else im.classList.add('vide');
+// ── La photo au bas de la lettre ────────────────────────────────────────────
+if (PHOTO_LETTRE && PHOTO_LETTRE.fichier) {
+  $('#cp-img').style.backgroundImage = `url("medias/${PHOTO_LETTRE.fichier}")`;
+  if (PHOTO_LETTRE.legende) $('#cp-cap').textContent = PHOTO_LETTRE.legende;
+} else {
+  $('#carte-photo').remove();
 }
-poserPortrait('#duo-elle', PORTRAITS.elle);
-poserPortrait('#duo-lui', PORTRAITS.lui);
 
 // ── Acte 3 : les voix de la famille ─────────────────────────────────────────
 const grille = $('#voix-grille');
@@ -593,7 +644,7 @@ function avancerSansSouris() {
   }
   if (S.phase === 'sceau') return breakSeal();
   if (S.phase === 'tirer') return pullCard(true);
-  if (S.phase === 'lettre') return S.lineIdx < lignes.length ? nextLine() : finLettre();
+  if (S.phase === 'lettre') return avancerLettre(null);
   // sur l'écran des voix, on ne force rien : on ouvre seulement la suite
   if (S.phase === 'voix') { $('#voix-apres').hidden = false; return; }
 }

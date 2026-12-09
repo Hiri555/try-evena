@@ -1,6 +1,8 @@
-Déposez ici la photo du final (jpg ou png, carrée de préférence),
-puis écrivez son nom dans js/contenu.js, à la ligne PHOTO.
+Les vidéos et les photos du site.
 
-Exemple : un fichier nommé elle.jpg  ->  export const PHOTO = 'elle.jpg';
+Pour changer l'ordre des vidéos, leur nom affiché ou en ajouter une,
+ouvrez js/contenu.js et modifiez le bloc VOIX. L'ordre des lignes
+est l'ordre d'affichage à l'écran.
 
-Sans photo, l'écran de fin s'affiche sans cadre : c'est prévu, ça reste propre.
+elle-et-moi.jpg  : la photo au bas de la lettre
+*.mp4            : un message par personne

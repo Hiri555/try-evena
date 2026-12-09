@@ -31,13 +31,26 @@ entourez-la de guillemets doubles. `"C'est le ballet des coïncidences",`
 
 ---
 
-## 2. Ajouter une photo d'elle à la fin
+## 2. Les photos et les vidéos
 
-1. Déposez l'image dans le dossier `medias/` (format JPG ou PNG, carrée de préférence).
-2. Dans `js/contenu.js`, mettez son nom de fichier :
-   `export const PHOTO = 'elle.jpg';`
+**La photo au bas de la lettre** — c'est `medias/elle-et-moi.jpg`. Pour la changer,
+déposez la nouvelle dans `medias/` et modifiez dans `js/contenu.js` :
+`export const PHOTO_LETTRE = { fichier: 'elle-et-moi.jpg', legende: 'Elle & lui' };`
 
-Sans photo, un joli cadre vide reste affiché à la place. Rien ne casse.
+**Les messages vidéo** — le bloc `VOIX` dans `js/contenu.js`. Une ligne par personne :
+
+```js
+{ nom: 'Ta grande sœur', fichier: 'grande-soeur-rokhaya.mp4', mot: 'Rokhaya' },
+```
+
+`nom` est écrit en gros sous la vignette, `mot` en petit dessous.
+**L'ordre des lignes est l'ordre d'affichage.** Pour déplacer quelqu'un,
+déplacez sa ligne. Pour en retirer un, effacez sa ligne.
+Pour en ajouter un, déposez le `.mp4` dans `medias/` et ajoutez une ligne.
+
+Laissez `fichier: ''` pour garder la place en attendant une vidéo.
+
+**La photo du cadre final** — `export const PHOTO = '';` dans le même fichier.
 
 ---
 
@@ -75,8 +88,9 @@ pas dans Google. C'est un cadeau privé, pas une page publique.
 
 Tous les sons sont fabriqués par le navigateur au moment où ils se jouent :
 le craquement de l'allumette, la flamme qui prend, le papier, la cire qui casse,
-les cloches sur chaque ligne de la lettre, le souffle, les étincelles,
-et la nappe de musique en fond.
+**les touches de la machine à écrire pendant que la lettre s'écrit**, la clochette
+du retour chariot à chaque fin de ligne, le souffle, les étincelles,
+et une nappe de musique en accords majeurs.
 
 Ils ne démarrent qu'après le premier contact à l'écran — c'est une règle
 des navigateurs, pas un réglage. Le bouton en haut à droite coupe tout.

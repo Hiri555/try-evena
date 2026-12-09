@@ -90,7 +90,7 @@ class Flame extends THREE.Object3D {
     this.flick = lerp(this.flick,
       0.74 + Math.sin(t * 7.3 + this.seed * 31) * 0.1 + Math.sin(t * 17.1 + this.seed * 7) * 0.07 + Math.random() * 0.12,
       dt * 11);
-    this.light.intensity = this.lit * this.flick * 1.75 * this.size;
+    this.light.intensity = this.lit * this.flick * 2.5 * this.size;
     // le halo suit la taille de la flamme, sinon trois petites bougies saturent en blanc
     this.glow.material.opacity = this.lit * (0.42 + this.flick * 0.26) * this.size;
     this.glow.scale.setScalar(this.size * this.size * (1.15 + this.flick * 0.3));
@@ -111,22 +111,23 @@ function candlestickProfile(h = 0.3) {
 
 export function createWorld(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
-  renderer.setClearColor(0x080511, 1);
+  renderer.setClearColor(0x2b1a1d, 1);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.92;
+  renderer.toneMappingExposure = 1.08;
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x080511, 0.05);
+  scene.fog = new THREE.FogExp2(0x32201f, 0.028);
 
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 60);
   camera.position.set(0, 1.25, 4.3);
   const camLook = V3(0, 1.08, -0.60);
 
   // ── Lumières d'ambiance (nuit) ─────────────────────────────────────────────
-  scene.add(new THREE.AmbientLight(0x24315a, 1.05));
-  const moon = new THREE.DirectionalLight(0xa6bcf2, 1.0);
+  const amb = new THREE.AmbientLight(0x7a5a4a, 0.95);
+  scene.add(amb);
+  const moon = new THREE.DirectionalLight(0xffd0a2, 1.15);
   moon.position.set(-4.2, 6.5, 3.4);
   moon.castShadow = true;
   moon.shadow.mapSize.set(1024, 1024);
@@ -136,7 +137,7 @@ export function createWorld(canvas) {
   moon.shadow.bias = -0.0012;
   scene.add(moon);
 
-  const warmFill = new THREE.PointLight(0xff8f3c, 0, 6, 2);
+  const warmFill = new THREE.PointLight(0xffa455, 0.9, 9, 2);
   warmFill.position.set(0, 1.6, 0.8);
   scene.add(warmFill);
 
@@ -165,7 +166,7 @@ export function createWorld(canvas) {
   const wallGeo = new THREE.ExtrudeGeometry(wallShape, { depth: 0.26, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 2, curveSegments: 28 });
   const plasterMat = new THREE.MeshStandardMaterial({
     map: T.plaster(), bumpMap: T.plasterBump(), bumpScale: 0.6,
-    roughness: 0.94, metalness: 0, color: 0xa89c8a,
+    roughness: 0.94, metalness: 0, color: 0xc9b79a,
   });
   const wall = new THREE.Mesh(wallGeo, plasterMat);
   wall.position.set(0, 0, -1.74);
@@ -175,18 +176,23 @@ export function createWorld(canvas) {
   // fonds de niche
   const nicheBacks = NICHE_X.map((x) => {
     const g = new THREE.PlaneGeometry(ARCH_W * 2 + 0.06, 3.2);
-    const m = new THREE.MeshStandardMaterial({ map: T.plaster(), color: 0x968b79, roughness: 0.97, metalness: 0 });
+    const m = new THREE.MeshStandardMaterial({ map: T.plaster(), color: 0xcdbaa0, roughness: 0.97, metalness: 0 });
     const mesh = new THREE.Mesh(g, m);
     mesh.position.set(x, 1.35, -1.78);
     mesh.receiveShadow = true;
     scene.add(mesh);
+    // une lueur propre à la niche : elle s'ouvre quand sa bougie prend
+    const l = new THREE.PointLight(0xffb878, 0.35, 3.4, 2);
+    l.position.set(x, 1.15, -1.25);
+    scene.add(l);
+    mesh.userData.lampe = l;
     return mesh;
   });
 
   // ── La table ───────────────────────────────────────────────────────────────
   const tableTop = new THREE.Mesh(
     new THREE.BoxGeometry(16, 0.16, 14),
-    new THREE.MeshStandardMaterial({ map: T.marble(), roughness: 0.58, metalness: 0.02, color: 0x6d6257 })
+    new THREE.MeshStandardMaterial({ map: T.marble(), roughness: 0.58, metalness: 0.02, color: 0xa2917d })
   );
   tableTop.position.set(0, -0.08, 4.2);
   tableTop.receiveShadow = true;
@@ -383,7 +389,7 @@ export function createWorld(canvas) {
     p.position.set(Math.cos(a) * 0.475, 0.272, Math.sin(a) * 0.475);
     cakeGrp.add(p);
   }
-  const cakeHalo = new THREE.PointLight(0xffb774, 0, 2.2, 2);
+  const cakeHalo = new THREE.PointLight(0xffc48a, 0.5, 3.0, 2);
   cakeHalo.position.set(0, 0.52, 0.35);
   cakeGrp.add(cakeHalo);
   const cakeFlames = [];
@@ -444,13 +450,13 @@ export function createWorld(canvas) {
   // ── Post-traitement ────────────────────────────────────────────────────────
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.42, 0.72, 0.9);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.34, 0.75, 0.96);
   composer.addPass(bloom);
 
   const GradeShader = {
     uniforms: {
       tDiffuse: { value: null }, uTime: { value: 0 },
-      uVignette: { value: 1.05 }, uGrain: { value: 0.045 }, uAber: { value: 0.0016 }, uFade: { value: 0 },
+      uVignette: { value: 0.74 }, uGrain: { value: 0.028 }, uAber: { value: 0.0011 }, uFade: { value: 0 },
     },
     vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
     fragmentShader: `
@@ -466,7 +472,7 @@ export function createWorld(canvas) {
         c.g = texture2D(tDiffuse, vUv).g;
         c.b = texture2D(tDiffuse, vUv-off).b;
         float vig = smoothstep(0.92, 0.12, r2*uVignette);
-        c *= mix(1.0, vig, 0.88);
+        c *= mix(1.0, vig, 0.55);
         c += (rnd(vUv*vec2(1024.0,768.0)+uTime)-0.5)*uGrain;
         c *= (1.0-uFade);
         gl_FragColor = vec4(c,1.0);
@@ -586,11 +592,18 @@ export function createWorld(canvas) {
 
     // halo chaud global selon le nombre de flammes
     const litCount = candles.filter((c) => c.lit).length + (cakeGrp.visible ? cakeFlames.filter(f => f.target > 0).length * 0.6 : 0);
-    warmFill.intensity = lerp(warmFill.intensity, litCount * 0.16, dt * 2.2);
+    warmFill.intensity = lerp(warmFill.intensity, 0.55 + litCount * 0.52, dt * 2.2);
+    amb.intensity = lerp(amb.intensity, 0.95 + litCount * 0.42, dt * 1.8);
+    renderer.toneMappingExposure = lerp(renderer.toneMappingExposure, 1.08 + litCount * 0.09, dt * 1.6);
+    nicheBacks.forEach((n, i) => {
+      const c = candles[i];
+      const cible = 0.35 + (c && c.lit ? 1.5 : 0) + litCount * 0.1;
+      n.userData.lampe.intensity = lerp(n.userData.lampe.intensity, cible, dt * 2.4);
+    });
     key.intensity = lerp(key.intensity, keyState.on * 1.9, dt * 1.8);
-    cakeHalo.intensity = lerp(cakeHalo.intensity, cakeFlames.filter((f) => f.target > 0).length * 0.16, dt * 2);
-    moon.intensity = lerp(moon.intensity, 1.0 - litCount * 0.22, dt * 1.6);
-    scene.fog.density = lerp(scene.fog.density, 0.055 - litCount * 0.006, dt * 1.5);
+    cakeHalo.intensity = lerp(cakeHalo.intensity, 0.5 + cakeFlames.filter((f) => f.target > 0).length * 0.3, dt * 2);
+    moon.intensity = lerp(moon.intensity, 1.15 + litCount * 0.05, dt * 1.6);
+    scene.fog.density = lerp(scene.fog.density, 0.030 - litCount * 0.004, dt * 1.5);
 
     // cire qui s'illumine de l'intérieur
     candles.forEach((c) => {

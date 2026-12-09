@@ -51,21 +51,20 @@ export const PHOTO = '';
 
 // ── Les deux portraits, au bas de la lettre ─────────────────────────────────
 // Déposez les fichiers dans medias/ et mettez leur nom ici. '' = cadre vide.
-export const PORTRAITS = {
-  elle:  { fichier: '', legende: 'Elle' },
-  lui:   { fichier: '', legende: 'Lui' },
-};
+export const PHOTO_LETTRE = { fichier: 'elle-et-moi.jpg', legende: 'Elle & lui' };
 
 // ── Les voix de la famille, après la lettre ─────────────────────────────────
 // Une entrée par vidéo. Déposez les fichiers .mp4 dans medias/.
 // Laissez fichier: '' pour garder la place en attendant la vidéo.
 export const VOIX = [
-  { nom: 'Maman',       fichier: '', mot: 'a quelque chose à te dire' },
-  { nom: 'Papa',        fichier: '', mot: 'a quelque chose à te dire' },
-  { nom: 'Ta sœur',     fichier: '', mot: 'a quelque chose à te dire' },
-  { nom: 'Ton frère',   fichier: '', mot: 'a quelque chose à te dire' },
-  { nom: 'Ta meilleure amie', fichier: '', mot: 'a quelque chose à te dire' },
-  { nom: 'Lui',         fichier: '', mot: 'a gardé le dernier mot' },
+  { nom: 'Ta grande sœur', fichier: 'grande-soeur-rokhaya.mp4', mot: 'Rokhaya' },
+  { nom: 'Ta tante',       fichier: 'tante.mp4',                mot: 'a pris la parole' },
+  { nom: 'Ta cousine',     fichier: 'cousine-awa.mp4',          mot: 'Awa' },
+  { nom: 'Ta cousine',     fichier: 'cousine-france.mp4',       mot: 'depuis la France' },
+  { nom: 'Son cousin',     fichier: 'mon-cousin.mp4',           mot: 'a tenu à être là' },
+  { nom: 'Aminata',        fichier: 'aminata.mp4',              mot: 'camarade de classe' },
+  { nom: 'Fatou Kiné',     fichier: 'fatou-kine.mp4',           mot: 'camarade de classe' },
+  { nom: 'Ta camarade',    fichier: 'camarade-de-classe.mp4',   mot: 'de classe' },
 ];
 
 export const TEXTES = {

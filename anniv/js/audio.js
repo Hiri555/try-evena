@@ -14,7 +14,7 @@ function noiseBuffer(sec = 2) {
 }
 
 // Réverbération procédurale : bruit décroissant = impulsion de salle chaude.
-function impulse(sec = 3.2, decay = 2.6) {
+function impulse(sec = 1.7, decay = 3.4) {
   const n = Math.floor(ctx.sampleRate * sec);
   const b = ctx.createBuffer(2, n, ctx.sampleRate);
   for (let c = 0; c < 2; c++) {
@@ -36,13 +36,13 @@ export async function unlock() {
   if (ctx.state === 'suspended') await ctx.resume();
 
   master = ctx.createGain();
-  master.gain.value = 0.9;
+  master.gain.value = 1.0;
   master.connect(ctx.destination);
 
   reverb = ctx.createConvolver();
   reverb.buffer = impulse();
   wet = ctx.createGain();
-  wet.gain.value = 0.34;
+  wet.gain.value = 0.20;
   reverb.connect(wet);
   wet.connect(master);
 
@@ -66,7 +66,7 @@ function out(node, send = 0.5) {
 
 export function setMuted(v) {
   muted = v;
-  if (master) master.gain.setTargetAtTime(v ? 0 : 0.9, ctx.currentTime, 0.08);
+  if (master) master.gain.setTargetAtTime(v ? 0 : 1.0, ctx.currentTime, 0.08);
 }
 export function isMuted() { return muted; }
 
@@ -76,8 +76,8 @@ function roomTone() {
   src.buffer = noiseBuffer(4);
   src.loop = true;
   const lp = ctx.createBiquadFilter();
-  lp.type = 'lowpass'; lp.frequency.value = 110; lp.Q.value = 0.6;
-  const g = ctx.createGain(); g.gain.value = 0.045;
+  lp.type = 'bandpass'; lp.frequency.value = 520; lp.Q.value = 0.35;
+  const g = ctx.createGain(); g.gain.value = 0.016;
   src.connect(lp); lp.connect(g); g.connect(master);
   src.start();
 }
@@ -136,25 +136,109 @@ export function flameCatch() {
   src.start(t); src.stop(t + 1.2);
 }
 
-// Cloche FM douce — une note de la gamme.
-const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26];
+// Célesta clair — gamme majeure, attaque nette, queue courte et lumineuse.
+const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31];
 export function bell(step = 0, vol = 0.3, detune = 0) {
   if (!started) return;
   const t = ctx.currentTime;
   const semi = SCALE[Math.min(step, SCALE.length - 1)];
-  const f = 440 * Math.pow(2, (semi + detune) / 12);
-  const car = ctx.createOscillator(); car.frequency.value = f;
-  const mod = ctx.createOscillator(); mod.frequency.value = f * 2.01;
-  const mg = ctx.createGain(); mg.gain.setValueAtTime(f * 1.4, t);
-  mg.gain.exponentialRampToValueAtTime(1, t + 0.7);
-  mod.connect(mg); mg.connect(car.frequency);
+  const f = 523.25 * Math.pow(2, (semi + detune) / 12);   // do5 comme fondamentale
   const g = ctx.createGain();
   g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(vol, t + 0.008);
-  g.gain.exponentialRampToValueAtTime(0.0005, t + 2.4);
-  car.connect(g); out(g, 0.8);
-  car.start(t); mod.start(t);
-  car.stop(t + 2.6); mod.stop(t + 2.6);
+  g.gain.linearRampToValueAtTime(vol, t + 0.004);
+  g.gain.exponentialRampToValueAtTime(0.0004, t + 1.5);
+  // fondamentale + deux partiels clairs : un timbre de carillon, pas de cloche d'église
+  [[1, 1], [2, 0.34], [3.01, 0.13], [5.02, 0.05]].forEach(([r, a], i) => {
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.value = f * r;
+    const pg = ctx.createGain();
+    pg.gain.setValueAtTime(a, t);
+    pg.gain.exponentialRampToValueAtTime(0.0003, t + 1.5 / (1 + i * 0.8));
+    o.connect(pg); pg.connect(g);
+    o.start(t); o.stop(t + 1.6);
+  });
+  out(g, 0.45);
+}
+
+// Petit accord clair, pour ponctuer une étape franchie.
+export function chime(vol = 0.22) {
+  if (!started) return;
+  [0, 4, 7, 11].forEach((d, i) => setTimeout(() => bell(SCALE.indexOf(d) >= 0 ? SCALE.indexOf(d) : i * 2, vol * (1 - i * 0.14)), i * 70));
+}
+
+// ── Machine à écrire ────────────────────────────────────────────────────────
+// Un coup de touche : la tige frappe le papier (clic aigu) sur un corps de bois.
+export function key(vol = 0.28) {
+  if (!started) return;
+  const t = ctx.currentTime + Math.random() * 0.006;
+  // le clic de la tige
+  const src = ctx.createBufferSource();
+  src.buffer = noiseBuffer(0.12);
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.value = 2300 + Math.random() * 1500;
+  bp.Q.value = 1.6;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.002);
+  g.gain.exponentialRampToValueAtTime(0.0004, t + 0.045);
+  src.connect(bp); bp.connect(g); out(g, 0.12);
+  src.start(t); src.stop(t + 0.08);
+  // le corps de la machine, plus sourd
+  const o = ctx.createOscillator();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(190 + Math.random() * 60, t);
+  o.frequency.exponentialRampToValueAtTime(95, t + 0.05);
+  const g2 = ctx.createGain();
+  g2.gain.setValueAtTime(vol * 0.5, t);
+  g2.gain.exponentialRampToValueAtTime(0.0004, t + 0.07);
+  o.connect(g2); out(g2, 0.1);
+  o.start(t); o.stop(t + 0.09);
+}
+
+// Barre d'espace : plus mat, plus grave.
+export function space(vol = 0.2) {
+  if (!started) return;
+  const t = ctx.currentTime;
+  const o = ctx.createOscillator();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(150, t);
+  o.frequency.exponentialRampToValueAtTime(80, t + 0.05);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0004, t + 0.08);
+  o.connect(g); out(g, 0.1);
+  o.start(t); o.stop(t + 0.1);
+}
+
+// Retour chariot : la clochette, puis le rouleau qui glisse.
+export function carriage(vol = 0.3) {
+  if (!started) return;
+  const t = ctx.currentTime;
+  const o = ctx.createOscillator();
+  o.type = 'sine'; o.frequency.value = 2093;
+  const o2 = ctx.createOscillator();
+  o2.type = 'sine'; o2.frequency.value = 3140;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + 0.003);
+  g.gain.exponentialRampToValueAtTime(0.0004, t + 0.55);
+  o.connect(g); o2.connect(g); out(g, 0.5);
+  o.start(t); o2.start(t); o.stop(t + 0.6); o2.stop(t + 0.6);
+  // le chariot revient
+  const src = ctx.createBufferSource();
+  src.buffer = noiseBuffer(0.3);
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass'; bp.Q.value = 0.9;
+  bp.frequency.setValueAtTime(900, t + 0.06);
+  bp.frequency.exponentialRampToValueAtTime(2600, t + 0.2);
+  const g3 = ctx.createGain();
+  g3.gain.setValueAtTime(0, t + 0.06);
+  g3.gain.linearRampToValueAtTime(vol * 0.3, t + 0.1);
+  g3.gain.exponentialRampToValueAtTime(0.0004, t + 0.3);
+  src.connect(bp); bp.connect(g3); out(g3, 0.2);
+  src.start(t + 0.06); src.stop(t + 0.35);
 }
 
 // Cire qui se brise.
@@ -203,7 +287,7 @@ export function paper(dur = 0.5, vol = 0.3) {
 // Trait de plume, pour chaque ligne du texte.
 export function penStroke() {
   if (!started) return;
-  paper(0.26, 0.11);
+  key(0.22);
 }
 
 // Bougies soufflées.
@@ -229,17 +313,17 @@ export function blow() {
 export function sparkle(n = 16) {
   if (!started) return;
   for (let i = 0; i < n; i++) {
-    setTimeout(() => bell(4 + Math.floor(Math.random() * 8), 0.1 + Math.random() * 0.08), i * 55 + Math.random() * 40);
+    setTimeout(() => bell(5 + Math.floor(Math.random() * 9), 0.11 + Math.random() * 0.08), i * 48 + Math.random() * 36);
   }
 }
 
 // ── Nappe musicale : accords lents, filtrés, très doux ───────────────────────
 let musicTimer = null;
 const PROG = [
-  [0, 4, 7, 11],      // Imaj7
-  [-3, 0, 4, 9],      // vi7
-  [-5, -1, 2, 7],     // IV
-  [-7, -3, 0, 4],     // I/5
+  [0, 4, 7, 14],      // I add9  — ouvert, lumineux
+  [5, 9, 12, 19],     // IV
+  [7, 11, 14, 21],    // V
+  [0, 7, 12, 16],     // I, large
 ];
 
 export function music(on = true, target = 0.16) {
@@ -260,13 +344,13 @@ export function music(on = true, target = 0.16) {
     const t = ctx.currentTime;
     chord.forEach((semi, i) => {
       const o = ctx.createOscillator();
-      o.type = i === 0 ? 'sine' : 'triangle';
-      o.frequency.value = 220 * Math.pow(2, semi / 12);
+      o.type = 'sine';
+      o.frequency.value = 261.63 * Math.pow(2, semi / 12);
       o.detune.value = (Math.random() - 0.5) * 7;
       const lp = ctx.createBiquadFilter();
-      lp.type = 'lowpass'; lp.frequency.value = 900; lp.Q.value = 0.4;
+      lp.type = 'lowpass'; lp.frequency.value = 2400; lp.Q.value = 0.3;
       const g = ctx.createGain();
-      const v = (i === 0 ? 0.1 : 0.055) ;
+      const v = (i === 0 ? 0.085 : 0.05);
       g.gain.setValueAtTime(0, t);
       g.gain.linearRampToValueAtTime(v, t + 1.6);
       g.gain.setValueAtTime(v, t + 4.0);
