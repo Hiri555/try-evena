@@ -198,42 +198,6 @@ body.flou #scene{filter:blur(9px) brightness(.46) saturate(.85)}
 .noscript p{color:#b39a74;max-width:28rem;line-height:1.6}
 
 
-/* ── Très petits écrans ────────────────────────────────────────────────── */
-@media (max-width:360px){
-  .voix-grille{gap:calc(var(--u)*.3)}
-  .voix-n{font-size:calc(var(--u)*.44);letter-spacing:.06em}
-  .voix-m{font-size:calc(var(--u)*.4)}
-  .voix-t{font-size:calc(var(--u)*1.6)}
-  .carte-titre{font-size:clamp(1.55rem,6.8vw,2.4rem)}
-  .cp-img{max-width:52%}
-}
-@media (max-width:300px){
-  .voix-grille{grid-template-columns:repeat(2,1fr)}
-  .voix-k,.voix-n .voix-m{display:none}
-}
-
-/* ── Paysage : la grille s'étale au lieu de s'empiler ──────────────────── */
-@media (orientation:landscape) and (max-height:620px){
-  .voix-grille{grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*.34)}
-  .voix-t{font-size:calc(var(--u)*1.5)}
-  .voix-k{font-size:calc(var(--u)*.52)}
-  .voix-in{width:min(100%,calc(var(--u)*30));gap:calc(var(--u)*.3)}
-  .carte-photo{margin-top:calc(var(--u)*.5)}
-  .cp-img{width:calc(var(--u)*4);max-width:30%}
-  .player-in video{max-height:66dvh}
-}
-@media (orientation:landscape) and (max-height:480px){
-  .voix-grille{grid-template-columns:repeat(8,1fr)}
-  .voix-n{font-size:calc(var(--u)*.4);letter-spacing:.04em}
-  .voix-m{display:none}
-}
-
-/* ── Grands écrans : on cadre, on n'étire pas ──────────────────────────── */
-@media (min-width:1500px){
-  .voix-in{width:min(100%,78rem)}
-  .carte{width:min(72vw,44rem)}
-}
-
 /* ── Écrans courts en paysage ──────────────────────────────────────────── */
 @media (orientation:landscape) and (max-height:560px){
   :root{--u:clamp(12px,3.2vmin,17px)}
@@ -336,3 +300,46 @@ body.flou #scene{filter:blur(9px) brightness(.46) saturate(.85)}
 .voix-c:not(.scelle) .voix-v{animation:deverrou .9s ease both}
 @keyframes deverrou{0%{filter:grayscale(1) brightness(.34) blur(2px)}100%{filter:none}}
 @media (prefers-reduced-motion:reduce){.voix-c:not(.scelle) .voix-v{animation:none}}
+
+/* ── Très petits écrans ────────────────────────────────────────────────── */
+@media (max-width:360px){
+  .voix-grille{gap:calc(var(--u)*.3)}
+  .voix-n{font-size:calc(var(--u)*.44);letter-spacing:.06em}
+  .voix-m{font-size:calc(var(--u)*.4)}
+  .voix-t{font-size:calc(var(--u)*1.6)}
+  .carte-titre{font-size:clamp(1.55rem,6.8vw,2.4rem)}
+  .cp-img{max-width:52%}
+}
+@media (max-width:300px){
+  .voix-grille{grid-template-columns:repeat(2,1fr)}
+  .voix-k,.voix-n .voix-m{display:none}
+}
+
+/* ── Paysage : la grille s'étale au lieu de s'empiler ──────────────────── */
+@media (orientation:landscape) and (max-height:620px){
+  .voix-grille{grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*.34)}
+  .voix-t{font-size:calc(var(--u)*1.5)}
+  .voix-k{font-size:calc(var(--u)*.52)}
+  .voix-in{width:min(100%,calc(var(--u)*30));gap:calc(var(--u)*.3)}
+  .carte-photo{margin-top:calc(var(--u)*.5)}
+  .cp-img{width:calc(var(--u)*4);max-width:30%}
+  .player-in video{max-height:66dvh}
+}
+@media (orientation:landscape) and (max-height:430px){
+  .voix-n{font-size:calc(var(--u)*.42);letter-spacing:.04em}
+  .voix-m{display:none}
+  .voix-k{display:none}
+}
+
+/* ── Grands écrans : on cadre, on n'étire pas ──────────────────────────── */
+@media (min-width:1500px){
+  :root{--u:clamp(20px,1.9vw,34px)}
+  .voix-in{width:min(94vw,80rem)}
+  .voix-grille{gap:calc(var(--u)*.5)}
+  .carte{width:min(70vw,46rem)}
+  .player-in{width:min(90vw,34rem)}
+}
+@media (min-width:2200px){
+  :root{--u:clamp(26px,1.7vw,40px)}
+  .voix-in{width:min(90vw,96rem)}
+}
