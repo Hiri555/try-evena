@@ -343,3 +343,10 @@ body.flou #scene{filter:blur(9px) brightness(.46) saturate(.85)}
   :root{--u:clamp(26px,1.7vw,40px)}
   .voix-in{width:min(90vw,96rem)}
 }
+
+/* une carte scellée que l'on touche : elle refuse, visiblement */
+.voix-c.refus{animation:refus .5s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes refus{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}
+  30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
+.voix-c.scelle .voix-n::after{content:' 🔒';font-size:.8em;opacity:.7;filter:grayscale(1)}
+@media (prefers-reduced-motion:reduce){.voix-c.refus{animation:none}}

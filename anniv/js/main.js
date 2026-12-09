@@ -425,7 +425,10 @@ const cartesVoix = VOIX.map((v, i) => {
     vid.src = 'medias/' + v.fichier + '#t=0.6';
     vid.muted = true; vid.playsInline = true; vid.preload = 'metadata';
     b.querySelector('.voix-v').prepend(vid);
-    b.addEventListener('click', () => { if (!b.classList.contains('scelle')) ouvrirVoix(i); });
+    b.addEventListener('click', () => {
+      if (b.classList.contains('scelle')) return refuser(b);
+      ouvrirVoix(i);
+    });
   } else {
     b.disabled = true;
     b.setAttribute('aria-label', v.nom + ' — vidéo à venir');
@@ -440,6 +443,15 @@ if (derniere && cartesVoix.filter((c) => !c.disabled).length > 1) {
   derniere.classList.add('scelle');
   derniere.querySelector('.voix-m').textContent = 'le dernier mot';
 }
+// elle a touché la dernière : on lui explique au lieu de ne rien faire
+function refuser(b) {
+  touche();
+  b.classList.remove('refus'); void b.offsetWidth; b.classList.add('refus');
+  A.waxCrack();
+  const reste = cartesVoix.filter((c) => !c.disabled && !c.classList.contains('vu') && !c.classList.contains('scelle')).length;
+  hint(reste === 1 ? 'Encore une voix avant la sienne' : 'Elle garde le dernier mot — encore ' + reste + ' voix', 0);
+}
+
 function ouvrirDerniere() {
   if (!derniere || !derniere.classList.contains('scelle')) return;
   derniere.classList.remove('scelle');
@@ -476,7 +488,7 @@ async function acteVoix() {
     hint(TEXTES.voixHint, 600);
     // soupape : personne ne reste enfermé ici, même sans regarder les vidéos
     clearTimeout(soupapeVoix);
-    soupapeVoix = setTimeout(() => { ouvrirDerniere(); $('#voix-apres').hidden = false; }, 90000);
+    soupapeVoix = setTimeout(() => { ouvrirDerniere(); $('#voix-apres').hidden = false; }, 45000);
   }
   touche();
 }
