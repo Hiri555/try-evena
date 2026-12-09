@@ -432,7 +432,7 @@ const cartesVoix = VOIX.map((v, i) => {
   return b;
 });
 
-let voixVues = 0;
+let voixVues = 0, soupapeVoix = null;
 async function acteVoix() {
   S.phase = 'voix';
   clearTimeout(autoTimer);
@@ -456,7 +456,12 @@ async function acteVoix() {
   }
   const jouables = cartesVoix.filter((c) => !c.disabled).length;
   if (!jouables) $('#voix-apres').hidden = false;
-  else hint(TEXTES.voixHint, 600);
+  else {
+    hint(TEXTES.voixHint, 600);
+    // soupape : personne ne reste enfermé ici, même sans regarder les vidéos
+    clearTimeout(soupapeVoix);
+    soupapeVoix = setTimeout(() => { $('#voix-apres').hidden = false; }, 90000);
+  }
   touche();
 }
 
@@ -492,12 +497,13 @@ function marquerVue() {
   voixVues++;
   const jouables = cartesVoix.filter((c) => !c.disabled).length;
   if (voixVues >= jouables && $('#voix-apres').hidden) {
+    clearTimeout(soupapeVoix);
     $('#voix-apres').hidden = false;
-    A.bell(13, 0.2);
+    A.chime(0.22);
     hint('', 0);
   }
 }
-$('#voix-apres').addEventListener('click', () => { touche(); acteQuatre(); });
+$('#voix-apres').addEventListener('click', () => { touche(); clearTimeout(soupapeVoix); acteQuatre(); });
 
 // ── Acte 4 : le vœu ─────────────────────────────────────────────────────────
 async function acteQuatre() {
