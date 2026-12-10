@@ -1,0 +1,35 @@
+TEASER « TRADITIONAL FRIDAY » — 25 s, 1080x1920, prêt pour WhatsApp / story
+
+LE FICHIER À PUBLIER
+  ../teaser-traditional-friday.mp4
+
+LA VOIX OFF
+  vo1.mp3   la prise utilisée dans le montage (Ubiloko, voix française africaine)
+  vo2.mp3   la deuxième prise, un peu plus rapide — si tu la préfères, dis-le
+
+  Texte dit :
+    Demain... l'ESMT change de visage.
+    Oublie le jean. Oublie les baskets.
+    Demain, tu sors le bazin. Le wax. Le boubou des grands jours.
+    Celui qui raconte d'où tu viens.
+    Vendredi onze décembre. Traditional Friday.
+    À l'initiative d'Abba, Parti Union.
+    Culture. Unité. Foi.
+    Demain, l'ESMT s'habille. Et toi ?
+
+LA MUSIQUE
+  musique.mp3   percussions de synthèse, calées sur les coupes du montage.
+                Si tu veux un vrai morceau composé, c'est une autre étape.
+
+LES SOURCES (pour refaire ou modifier)
+  render.py    le montage image par image. Les repères de coupe sont dans CUE,
+               relevés sur les vraies attaques de parole de la voix off.
+  mandala.py   la rosace wax, dessinée au code (celle de l'affiche traînait
+               des bouts du mot « Traditional »).
+  musique.py   les percussions.
+
+REFAIRE LA VIDÉO
+  python3 render.py            (750 images dans out/)
+  python3 musique.py
+  ffmpeg -framerate 30 -i out/f%04d.jpg -i mix.m4a -c:v libx264 -crf 19 \
+         -pix_fmt yuv420p -movflags +faststart -shortest sortie.mp4
