@@ -1,0 +1,33 @@
+TEASER "TOUTES LES COULEURS" - Traditional Friday, ESMT, 11 decembre
+====================================================================
+teaser-toutes-les-couleurs-v2.mp4         1080x1920, 26,8 s  (qualite pleine)
+teaser-toutes-les-couleurs-v2-leger.mp4   810x1440,  26,8 s  (WhatsApp, 5,7 Mo)
+
+MONTAGE (secondes)
+ 0,0  rosace, trois pulsations
+ 1,0  "CE VENDREDI" - les drapeaux commencent a tomber
+ 1,5 -> 6,1  48 drapeaux remplissent l'ecran, 2 a 4 par frappe de tambour
+ 6,4  mur complet - "TOUTES LES NATIONALITES" / "ET TOUTES LES AUTRES"
+ 7,7  les 48 drapeaux convergent -> "UNE SEULE ECOLE"
+ 8,8  BAZIN / WAX / BOUBOU / DRAPEAU
+12,0  "D'OU QUE TU VIENNES / VIENS COMME TOI"
+14,1  TRADITIONAL FRIDAY   15,6  Ce vendredi 11 decembre
+17,4  LA SURPRISE : le plat en ombre, a deviner (Lakh Day - jamais nomme)
+20,4  ESMT + Abba, Parti Union + CULTURE / UNITE / FOI
+22,8  l'affiche entiere  23,8  "ET TOI, TU VIENS EN QUOI ?"
+
+FICHIERS
+ render3.py   le montage (tous les reperes en haut du fichier)
+ drapeaux.py  les 48 drapeaux, dessines en code (modifiable : liste FLAGS)
+ vo.mp3       la voix off seule (ElevenLabs v4, voix "Tony - Punchy Ad")
+ mix.m4a      le son fini (voix + musique)
+
+SON
+ Musique generee (sabar, djembe, tama, balafon, kora), coupee a 26,8 s.
+ Le montage est cale sur ses 93 attaques reelles : chaque drapeau tombe sur un coup.
+ Voix off +11,4 dB au-dessus de la musique pendant la parole (ducking 12 dB).
+
+POUR MODIFIER
+ Ajouter/retirer un pays : liste FLAGS dans drapeaux.py (il en faut 48 = 6 x 8).
+ Changer un texte : constantes en haut de render3.py.
+ Puis : python3 -I par2.py  (refait les images manquantes) et reencoder.
