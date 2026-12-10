@@ -1,0 +1,28 @@
+TEASER « TOUTES LES COULEURS » — 26,8 s, 1080x1920
+
+LES FICHIERS
+  ../teaser-toutes-les-couleurs.mp4         20 Mo, pleine qualité
+  ../teaser-toutes-les-couleurs-leger.mp4    5 Mo, pour WhatsApp
+
+LES 14 PAYS AU MONTAGE, DANS L'ORDRE
+  Sénégal · Mali · Côte d'Ivoire · Guinée · Burkina Faso · Niger ·
+  Bénin · Togo · Cameroun · Gabon · Tchad · Mauritanie · Congo · Madagascar
+
+  CETTE LISTE EST À VÉRIFIER. Je l'ai composée, personne ne me l'a donnée.
+  S'il manque un pays représenté à l'école, ou s'il y en a un de trop,
+  la liste est en haut de render2.py (NATIONS) : un nom et trois couleurs
+  par ligne. Dis-le-moi et je remonte.
+
+LA MUSIQUE
+  musique-26.mp3   vrai morceau généré (sabar / mbalax / afrobeat),
+                   extrait de 26,8 s pris à 146,3 s du morceau d'origine.
+                   Le montage est calé sur ses attaques réelles.
+
+LA VOIX
+  vo-nat.mp3   ElevenLabs, voix française africaine. Elle entre à 14,9 s,
+               la musique baisse automatiquement sous elle.
+
+LES ROSACES
+  Dessinées au code (mandala.py du dossier teaser-src), repeintes aux
+  couleurs de chaque pays. Aucune n'est un drapeau officiel : ce sont
+  les couleurs nationales en motif wax, pour éviter toute erreur de drapeau.
