@@ -1,0 +1,26 @@
+ÉTIQUETTES QR — le site d'anniversaire de Sokhna Adjiratou
+Lien encodé : https://playful-duckanoo-1b2782.netlify.app/
+
+À IMPRIMER ET COLLER SUR LA BOÎTE
+  etiquette-10cm.png   10 x 10 cm   le format courant, pour une boîte moyenne
+  etiquette-15cm.png   15 x 15 cm   pour une grande boîte
+  etiquette-6cm.png     6 x 6 cm    le plus petit sûr, pour un petit paquet
+  Tous en 300 dpi : imprime sans redimensionner, la taille est déjà bonne.
+
+LE QR SEUL (si quelqu'un refait la mise en page)
+  qr-seul-noir.svg / .png     noir sur blanc : le plus sûr, tout imprimeur
+  qr-seul-encre.svg / .png    brun sur crème : assorti au site
+  Le .svg reste net à n'importe quelle taille. C'est le fichier à donner
+  à un imprimeur ou à un graphiste.
+
+À RESPECTER
+  - 2,5 cm de côté minimum pour le carré noir et blanc lui-même.
+  - Garde la marge claire autour du code. Ne pose rien dessus.
+  - Ne l'étire pas : il doit rester carré.
+  - Papier mat plutôt que brillant : le reflet gêne les téléphones.
+
+VÉRIFIÉ
+  Chaque fichier a été relu par un décodeur : net, flou, de travers,
+  sous-exposé, et avec un coin arraché (12 % de la surface effacée).
+  Correction d'erreur H : le code se lit encore si 30 % est abîmé.
+  Fais quand même un essai avec 2 téléphones sur la première impression.
