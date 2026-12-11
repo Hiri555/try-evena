@@ -1,6 +1,6 @@
 # Allô Prof Sénégal — Modèle 1 : Emotional Cinematic Storytelling
 
-**Livrable :** `alloprof-modele1.mp4` — 1080×1920, H.264, 30 fps, 2295 images, **76,566 s**
+**Version 2** — hook refait, script simplifié, voix changée. **Livrable :** `alloprof-modele1.mp4` — 1080×1920, H.264, 30 fps, 2295 images, **76,566 s**
 **Piste vidéo :** copiée bit pour bit depuis le fichier d'origine (`-c:v copy`). Aucune image, animation,
 transition, couleur ou inscription n'a été modifiée. **Seul l'audio est neuf.**
 
@@ -111,160 +111,199 @@ Les 9 transitions de chapitre tombent à : **4,25 · 10,75 · 17,75 · 25,25 · 
 
 ## C. Nouveau script publicitaire
 
-> **Chaque soir, la même question.**
-> *Bienvenue chez Allô Prof Sénégal.*
-> **Comment l'aider à y arriver ?**
+**Version 2 — plus simple, hook refait.** Le Chief a jugé le premier début trop lent et la voix trop
+chuchotante. Les phrases sont désormais courtes et scandées : une idée par phrase, pas de subordonnée.
+
+> **Votre enfant travaille. Mais il travaille seul.**
+> *Allô Prof Sénégal.*
+> **Et s'il était enfin accompagné ?**
 >
-> Vous cherchez un accompagnement vraiment adapté à votre enfant ?
+> Un accompagnement fait pour lui.
 > Vous êtes au bon endroit.
 >
-> Du primaire au lycée, nous suivons chaque élève — chez vous, ou en ligne.
+> Du primaire au lycée. Chez vous, ou en ligne.
 >
-> Parce qu'aucun enfant n'apprend comme un autre,
-> nous partons de ses difficultés, de ses capacités, de ses besoins.
+> Aucun enfant n'apprend comme un autre.
+> Ses difficultés. Ses capacités. Ses besoins.
 >
-> Et pour les enfants à besoins éducatifs particuliers, l'accompagnement est spécialisé.
+> Et pour les enfants à besoins particuliers, l'accompagnement est spécialisé.
 >
 > Mais un cours seul ne suffit pas.
-> Nous suivons la progression. Nous tenons les parents informés, et nous adaptons le parcours à chacun.
+> Nous suivons sa progression.
+> Nous vous tenons informés. Et nous adaptons son parcours.
 >
 > Notre objectif ?
 > Le faire progresser. Lui rendre confiance. Révéler ce qu'il a en lui.
 >
-> **Allô Prof Sénégal — une autre approche du soutien scolaire, inclusive et spécialisée.**
+> **Allô Prof Sénégal. Une autre approche du soutien scolaire, inclusive et spécialisée.**
 >
-> Vous voulez en savoir plus ? Appelez-nous, ou écrivez sur WhatsApp.
-> **76 173 70 70.** On vous répond. Ou par e-mail : l'adresse est à l'écran.
+> Vous voulez en savoir plus ? Appelez-nous. Ou écrivez sur WhatsApp.
+> **76 173 70 70.** Ou par e-mail : l'adresse est à l'écran.
 >
 > **Donnons à chaque enfant les moyens de réussir.**
 
-### Ce que ce script fait, et pourquoi
+### Le hook, et pourquoi celui-là
 
-| Choix | Raison |
-|---|---|
-| « Chaque soir, la même question » en ouverture | Le parent se reconnaît avant d'entendre une marque. L'accroche occupe 0,30 → 2,65 s : dans les 3 premières secondes. |
-| La marque **encadrée** par l'accroche | « Bienvenue chez Allô Prof Sénégal » tombe à 2,80 s, précisément quand le nom apparaît à l'écran (1,0 s), et la question reprend à 5,15 s sur « Un accompagnement adapté à votre enfant ? ». Le nom est entendu *dans* la tension, pas avant. |
-| « Parce qu'aucun enfant n'apprend comme un autre » | Reformulation de « chaque enfant apprend à son propre rythme » : même information, charge émotionnelle supérieure. |
-| « Mais un cours seul ne suffit pas » | Remplace « notre engagement ne s'arrête pas là » : une objection concrète de parent au lieu d'une formule d'entreprise. |
-| « Révéler ce qu'il a en lui » | Évite « révéler son plein potentiel », formule usée. |
-| Le numéro isolé sur 3,3 s | Il dispose d'une fenêtre à lui seul (59,40 → 62,70 s), chiffres détachés, musique au plus bas. C'est l'information à retenir. |
-| La phrase finale **conservée mot pour mot** | C'est la signature affichée à l'écran. On ne réécrit pas une signature. |
+> **« Votre enfant travaille. Mais il travaille seul. »**
+
+Huit mots. Deux secondes et demie. Il fait trois choses d'un coup :
+
+1. **Il disculpe l'enfant.** Le parent qui doute entend d'abord « il ne travaille pas assez ». Ici on lui dit
+   l'inverse : votre enfant fait sa part. Le problème est ailleurs. C'est désarmant, et ça retient.
+2. **Il nomme le manque, pas le produit.** « seul » est exactement le mot qui appelle « accompagnement ».
+   La marque n'a plus rien à vendre : la phrase a déjà posé le besoin.
+3. **Il tient dans la première seconde utile.** Le premier mot sort à 0,30 s, et à 0,4 s le son est déjà
+   à −11 dB. Rien ne se construit lentement.
+
+Le premier hook (« Chaque soir, la même question. Comment l'aider à y arriver ? ») posait une ambiance.
+Celui-ci pose un constat. Un constat retient mieux qu'une ambiance.
+
+### Ce que la simplification a changé
+
+| Avant | Après | Pourquoi |
+|---|---|---|
+| « Du primaire au lycée, nous suivons chaque élève, chez vous ou en ligne. » | « Du primaire au lycée. Chez vous, ou en ligne. » | Deux blocs au lieu d'une phrase. Se lit à l'oreille sans effort. |
+| « nous partons de ses difficultés, de ses capacités, de ses besoins. » | « Ses difficultés. Ses capacités. Ses besoins. » | Trois mots nus qui tombent **sur les trois puces de l'écran**, à 0,1 s près. |
+| « Nous tenons les parents informés et nous adaptons le parcours à chacun. » | « Nous vous tenons informés. Et nous adaptons son parcours. » | On parle **au** parent, plus **des** parents. |
+| « Bienvenue chez Allô Prof Sénégal. » | « Allô Prof Sénégal. » | Pas de politesse d'accueil dans une pub de 76 s. |
 
 ### Vérification de conformité
 
 | Contrainte | État |
 |---|---|
-| Aucune fonctionnalité inventée | ✅ Les 6 faits annoncés (primaire→lycée, domicile/en ligne, approche adaptée, accompagnement spécialisé BEP, suivi de progression, parents informés) sont tous dans l'original |
-| Aucun résultat scolaire promis | ✅ Aucun chiffre, aucun pourcentage, aucune garantie |
+| Aucune fonctionnalité inventée | ✅ 6 faits, tous présents dans l'original |
+| Aucun résultat scolaire promis | ✅ Aucun chiffre, aucune garantie |
 | Aucun témoignage | ✅ Aucun |
-| Aucune promesse excessive | ✅ « Le faire progresser » et non « il réussira » |
-| Contact exact | ✅ 76 173 70 70 (renvoie à l'écran pour l'e-mail, plus sûr à l'oral) |
+| Aucune promesse excessive | ✅ « Le faire progresser », pas « il réussira » |
+| Contact exact | ✅ 76 173 70 70 ; l'e-mail renvoie à l'écran |
+| Signature finale conservée | ✅ Mot pour mot |
 
 ---
 
 ## D. Script ElevenLabs V4 (prêt à copier-coller)
 
-**Voix retenue :** `Abi - Gentle & Expressive` — `voice_id: XTAYpp1U7l1afYLNuHII`
-**Modèle :** `eleven_v4` · **Langue :** français
+**Voix retenue : une voix créée pour ce film.** `Allo Prof - Voix pub senegalaise` —
+`voice_id: sDyH74wTnc45HHwhEr1X` · modèle `eleven_v4` · français
+
+Aucune voix de la bibliothèque ne réunissait les trois critères : féminine, accent ouest-africain,
+**et** énergie publicitaire. Les voix à accent africain disponibles sont toutes décrites comme *calme*,
+*douce* ou *apaisante* — c'est précisément ce qui produisait le chuchotement. La voix a donc été conçue
+sur description :
+
+```
+Confident, smiling young French female voice with a light West African accent, built for
+advertising. Energetic and present, never soft or whispered. Clear forward articulation,
+bright mid-range, good chest support, dynamic pace with real punch on short sentences.
+Warm and trustworthy like a radio spot announcer in Dakar speaking to parents.
+No breathiness, no intimacy, no bedtime-story tone.
+```
+
+**Comment le choix a été tranché, à la mesure.** Trois aperçus ont été générés, puis comparés sur le
+**centroïde spectral** : plus il est haut, plus la voix projette en avant ; plus il est bas, plus elle
+sonne proche, intime, chuchotée.
+
+| Voix | Centroïde | Lecture |
+|---|---|---|
+| **Voix conçue (retenue)** | **3174 Hz** | Projetée, en avant, voix de spot radio |
+| Abi (version 1, refusée par le Chief) | 2101 Hz | Proche, intime — le chuchotement |
+| Elisa - Dynamic French Commercial | 1502 Hz | Encore plus sombre qu'Abi, malgré son intitulé |
+
+**Honnêteté sur la limite :** je mesure la projection, je ne juge pas le timbre. La voix Elisa est livrée
+à part (`alloprof-vo-alternative-elisa.mp3`) pour que tu tranches à l'oreille.
 
 **Réglages recommandés**
 
-| Paramètre | Valeur | Pourquoi |
-|---|---|---|
-| Stability | **0,40** | Assez bas pour l'expressivité, assez haut pour éviter les dérapages de ton |
-| Similarity boost | **0,80** | Garde le timbre chaleureux de la voix |
-| Style exaggeration | **0,25** | Au-delà, le ton devient « pub artificielle » |
-| Speaker boost | **activé** | Densité utile sur un haut-parleur de téléphone |
-| Speed | **1,00** | Le rythme est géré au montage, pas à la synthèse |
+| Paramètre | Valeur |
+|---|---|
+| Stability | 0,40 |
+| Similarity boost | 0,80 |
+| Style exaggeration | 0,25 |
+| Speaker boost | activé |
+| Speed | 1,00 (le rythme est géré au montage) |
 
-**⚠️ Vérifié à la mesure :** les balises de direction inline (`[chaleureux]`, `[pause]`…) **ne sont pas prononcées**
-par ce modèle, mais elles **n'infléchissent pas non plus l'interprétation de façon fiable** — contrôle par
-enveloppe du signal sur deux prises. Le rythme réel vient donc de la **ponctuation** et du **découpage au montage**.
-Le script ci-dessous est donc écrit sans balises : une phrase par ligne, ponctuation forte, respirations marquées
-par les points. C'est ce qui fonctionne sur ce modèle.
+**⚠️ Vérifié à la mesure :** les balises de direction inline (`[chaleureux]`, `[pause]`…) ne sont ni
+prononcées ni fiablement interprétées par ce modèle — contrôle par enveloppe du signal. Le rythme vient
+de la **ponctuation** et du **découpage au montage**. Le script est donc écrit sans balises.
 
 ```
-Chaque soir, la même question. Comment l'aider à y arriver ?
-Bienvenue chez Allô Prof Sénégal.
-Vous cherchez un accompagnement vraiment adapté à votre enfant ?
+Votre enfant travaille. Mais il travaille seul.
+Allô Prof Sénégal.
+Et s'il était enfin accompagné ?
+Un accompagnement fait pour lui.
 Vous êtes au bon endroit.
-Du primaire au lycée, nous suivons chaque élève, chez vous ou en ligne.
-Parce qu'aucun enfant n'apprend comme un autre,
-nous partons de ses difficultés, de ses capacités, de ses besoins.
-Et pour les enfants à besoins éducatifs particuliers, l'accompagnement est spécialisé.
+Du primaire au lycée. Chez vous, ou en ligne.
+Aucun enfant n'apprend comme un autre.
+Ses difficultés. Ses capacités. Ses besoins.
+Et pour les enfants à besoins particuliers, l'accompagnement est spécialisé.
 Mais un cours seul ne suffit pas.
-Nous suivons la progression.
-Nous tenons les parents informés et nous adaptons le parcours à chacun.
-Notre objectif ? Le faire progresser, lui rendre confiance, révéler ce qu'il a en lui.
-Allô Prof Sénégal, une autre approche du soutien scolaire, inclusive et spécialisée.
+Nous suivons sa progression.
+Nous vous tenons informés. Et nous adaptons son parcours.
+Notre objectif ?
+Le faire progresser. Lui rendre confiance. Révéler ce qu'il a en lui.
+Allô Prof Sénégal. Une autre approche du soutien scolaire, inclusive et spécialisée.
 Vous voulez en savoir plus ?
-Appelez-nous ou écrivez sur WhatsApp.
-76 173 70 70
-On vous répond. Ou par e-mail, l'adresse est à l'écran.
+Appelez-nous. Ou écrivez sur WhatsApp.
+76 173 70 70.
+Ou par e-mail. L'adresse est à l'écran.
 Donnons à chaque enfant les moyens de réussir.
 ```
 
-**Note de rendu :** la prise retenue dure **56,48 s** pour 76,57 s de vidéo. L'écart de 20 s est voulu :
-il donne la marge nécessaire pour poser chaque phrase sur son élément visuel, avec de vrais silences entre elles.
-Le script n'est **pas** calibré pour être lu d'un trait sur la durée de la vidéo.
-
-**Alternative livrée :** `Keli - Calm & Natural African` — `voice_id: hzuja6LJVafBxphAzQRB`
-(fichier `alloprof-vo-alternative-keli.mp3`). Plus posée, moins de relief. Le remontage sur cette voix
-demande de recalculer les 20 marques de découpe.
+**Note de rendu :** la prise dure **58,04 s** pour 76,57 s de vidéo. L'écart est voulu : il donne la marge
+pour poser chaque phrase sur son élément visuel, avec de vrais silences entre elles. Le modèle lit le
+numéro **en mots** (« soixante-seize, cent soixante-treize, soixante-dix, soixante-dix »), ce qui prend
+3,5 s — c'est mieux à l'oral, et le montage lui réserve sa propre fenêtre.
 
 ---
 
 ## E. Timeline audiovisuelle
 
-Les 20 positions ci-dessous sont les **marques réelles du fichier livré**, pas des intentions.
+Les 21 positions ci-dessous sont les **marques réelles du fichier livré**, pas des intentions.
+Aucun chevauchement.
 
 | TC début | TC fin | À l'écran | Narration | Intention vocale | Musique | Sound design | Objectif |
 |---|---|---|---|---|---|---|---|
-| 0,00 | 0,30 | Balayage d'ouverture | — | — | Piano seul, −7 dB | — | Laisser respirer |
-| 0,30 | 2,65 | « Bienvenue » + mascotte | Chaque soir, la même question. | Basse, confidentielle, comme une pensée | Piano seul | — | **Reconnaissance** |
-| 2,80 | 4,96 | « chez Allô Prof Sénégal ! » | Bienvenue chez Allô Prof Sénégal. | Ouverte, un sourire dans la voix | Idem | — | Nommer la marque |
-| 4,25 | — | *Transition 1* | — | — | +1 dB | **Whoosh + impact 78 Hz** | Marquer le chapitre |
-| 5,15 | 6,75 | « Un accompagnement adapté ? » | Comment l'aider à y arriver ? | Interrogative, sincère | −4,5 dB | — | **Curiosité** |
-| 6,85 | 9,75 | Encadré « Vous êtes au… » | Vous cherchez un accompagnement vraiment adapté ? | Posée, on s'adresse à lui | Idem | — | Identification |
-| 9,90 | 11,16 | Encadré complet | Vous êtes au bon endroit. | Rassurante, un point final | Idem | — | **Soulagement** |
-| 10,75 | — | *Transition 2* | — | — | — | **Whoosh + impact** | Chapitre |
-| 11,40 | 15,62 | « Du primaire au lycée » | Du primaire au lycée, nous suivons chaque élève, chez vous ou en ligne. | Claire, factuelle | −4 dB | **Tic + impact** à 14,00 et 14,75 (01/02/03, badges) | Information |
+| 0,30 | 1,62 | « Bienvenue » + mascotte | **Votre enfant travaille.** | Affirmative, posée, pleine voix | Piano, **−4,5 dB** (relevé pour porter le hook) | — | **Constat** |
+| 1,75 | 3,03 | « chez Allô Prof Sénégal ! » | **Mais il travaille seul.** | Appui net sur « seul » | Idem | — | **Le manque** |
+| 3,25 | 4,62 | Nom à l'écran | Allô Prof Sénégal. | Ouverte, assurée | Idem | — | Nommer la marque |
+| 4,25 | — | *Transition 1* | — | — | −3,8 dB | **Whoosh + impact 78 Hz** | Chapitre |
+| 5,15 | 7,14 | « Un accompagnement adapté ? » | Et s'il était enfin accompagné ? | Interrogative, montante | −3,2 dB | — | **Curiosité** |
+| 7,45 | 9,36 | « VOUS ÊTES PARENT ? » | Un accompagnement fait pour lui. | Claire, insistance sur « lui » | Idem | — | Promesse |
+| 9,45 | 11,18 | Encadré « Vous êtes au… » | Vous êtes au bon endroit. | Point final, rassurante | Idem | — | **Soulagement** |
+| 10,75 | — | *Transition 2* | — | — | −3 dB | **Whoosh + impact** | Chapitre |
+| 11,70 | 14,87 | « Du primaire au lycée » → badges | Du primaire au lycée. Chez vous, ou en ligne. | Deux blocs, deux appuis | Idem | **Tic + impact** à 14,00 et 14,75 | Information |
 | 17,75 | — | *Transition 3* | — | — | −3,2 dB | **Whoosh + impact** | Chapitre |
-| 18,45 | 20,49 | « Chaque enfant » + tableau | Parce qu'aucun enfant n'apprend comme un autre, | Suspendue, on attend la suite | Entrée des percussions organiques | — | **Engagement** |
-| 20,70 | 24,30 | difficultés → capacités → besoins | nous partons de ses difficultés, de ses capacités, de ses besoins. | Trois appuis, un par mot | Montée douce | **Tic + impact** à 20,75 · 22,25 · 23,25 | Rythme |
+| 18,10 | 20,55 | « Chaque enfant » + tableau | Aucun enfant n'apprend comme un autre. | Posée, évidente | Percussions organiques | — | **Engagement** |
+| 20,60 | 24,32 | difficultés → capacités → besoins | **Ses difficultés. Ses capacités. Ses besoins.** | Trois mots nus, trois appuis | Montée douce | **Tic + impact** à 20,75 · 22,25 · 23,25 | **Rythme** |
 | 25,25 | — | *Transition 4* | — | — | −3 dB | **Whoosh + impact** | Chapitre |
-| 26,30 | 30,74 | « INCLUSION / spécialisé » | Et pour les enfants à besoins éducatifs particuliers, l'accompagnement est spécialisé. | Douce, respectueuse, sans pathos | Cordes qui entrent | **Tic + impact** à 28,00 | **Confiance** |
+| 26,30 | 30,92 | « INCLUSION / spécialisé » | Et pour les enfants à besoins particuliers, l'accompagnement est spécialisé. | Douce mais ferme, sans pathos | Cordes qui entrent | **Tic + impact** à 28,00 | **Confiance** |
 | 31,00 | — | *Transition 5* | — | — | −2,6 dB | **Whoosh + impact** | Chapitre |
-| 31,70 | 33,98 | « Bien plus que des cours » | Mais un cours seul ne suffit pas. | Ferme, presque une objection | Idem | — | Relance |
-| 34,20 | 35,54 | « Suivi régulier » | Nous suivons la progression. | Nette, affirmative | Idem | **Tic + impact** à 34,25 et 35,00 | Preuve |
-| 35,80 | 39,72 | « Parents informés » / « personnalisé » | Nous tenons les parents informés et nous adaptons le parcours à chacun. | Rassurante | Montée | **Tic + impact** à 39,00 | Preuve |
+| 31,70 | 33,74 | « Bien plus que des cours » | Mais un cours seul ne suffit pas. | Ferme, presque une objection | Idem | — | Relance |
+| 34,20 | 35,96 | « Suivi régulier » | Nous suivons sa progression. | Nette, affirmative | Idem | **Tic + impact** à 34,25 et 35,00 | Preuve |
+| 36,10 | 39,66 | « Parents informés » / « personnalisé » | Nous vous tenons informés. Et nous adaptons son parcours. | Adressée au parent | Montée | **Tic + impact** à 39,00 | Preuve |
 | 41,00 | — | *Transition 6* | — | — | −2 dB | **Whoosh + impact** | Chapitre |
-| 41,55 | 42,48 | « NOTRE OBJECTIF » | Notre objectif ? | Suspendue | Idem | — | Attente |
-| 43,05 | 47,19 | Progresser → confiance → potentiel | Le faire progresser, lui rendre confiance, révéler ce qu'il a en lui. | Montée en trois paliers | **−1 dB → +0,5 dB : le sommet** | **Riser 2 s** dès 44,30 · **Impact 64 Hz** + **shimmer** à 46,28 sur la barre dorée | **CLIMAX** |
+| 41,40 | 42,64 | « NOTRE OBJECTIF » | Notre objectif ? | Suspendue | Idem | — | Attente |
+| 42,75 | 47,95 | Progresser → confiance → potentiel | Le faire progresser. Lui rendre confiance. Révéler ce qu'il a en lui. | Trois paliers montants | **−1 dB → +0,5 dB : le sommet** | **Riser 2 s** dès 44,30 · **Impact 64 Hz** + **shimmer** à 46,28 sur la barre dorée | **CLIMAX** |
 | 48,50 | — | *Transition 7* | — | — | −1,5 dB | **Riser 1,2 s** à 48,10 | Bascule |
-| 49,30 | 54,25 | Le logo se construit | Allô Prof Sénégal, une autre approche du soutien scolaire, inclusive et spécialisée. | Posée, fière, sans emphase | 0 dB | **Deux cloches** (1046 Hz puis 1568 Hz) à 49,30 et 49,46 | **Mémorisation de la marque** |
+| 49,30 | 55,30 | Le logo se construit | Allô Prof Sénégal. Une autre approche du soutien scolaire, inclusive et spécialisée. | Posée, fière | 0 dB | **Deux cloches** (1046 / 1568 Hz) à 49,30 et 49,46 | **Mémorisation** |
 | 54,50 | — | *Transition 8* | — | — | −0,5 dB | **Whoosh + impact** | Chapitre |
-| 55,35 | 56,80 | « Vous souhaitez en savoir plus ? » | Vous voulez en savoir plus ? | Ouverte, accueillante | **−3,2 dB : on s'efface** | — | Préparer l'action |
-| 57,00 | 59,18 | « APPEL ET WHATSAPP » | Appelez-nous ou écrivez sur WhatsApp. | Claire, lente | −3 dB | **Tic + impact** à 56,50 | Action |
-| 59,40 | 62,70 | Le numéro | **76 173 70 70** | Chiffres détachés, articulés | **Au plus bas** | — | **Rétention du numéro** |
-| 63,15 | 66,38 | « E-MAIL … » | On vous répond. Ou par e-mail, l'adresse est à l'écran. | Simple | −3 dB | **Tic + impact** à 63,75 | Second canal |
+| 55,50 | 57,14 | « Vous souhaitez en savoir plus ? » | Vous voulez en savoir plus ? | Ouverte | **−3,2 dB : on s'efface** | — | Préparer l'action |
+| 57,25 | 59,44 | « APPEL ET WHATSAPP » | Appelez-nous. Ou écrivez sur WhatsApp. | Claire, deux options | −3 dB | **Tic + impact** à 56,50 | Action |
+| 59,95 | 63,48 | Le numéro | **76 173 70 70** | Lue en mots, détachée, lente | **Au plus bas** | — | **Rétention du numéro** |
+| 63,60 | 66,16 | « E-MAIL … » | Ou par e-mail. L'adresse est à l'écran. | Simple | −3 dB | **Tic + impact** à 63,75 | Second canal |
 | 66,50 | — | *Transition 9* | — | — | −0,5 dB | **Whoosh + impact** | Dernière bascule |
-| 68,35 | 71,20 | Logo + signature | Donnons à chaque enfant les moyens de réussir. | Chaleureuse, conclusive | **+1 dB** | **Signature : 3 cloches** (784 · 1046 · 1319 Hz) à 68,30 / 68,56 / 68,82 | **Inspiration** |
-| 71,00 | 74,20 | Bloc CONTACTEZ-NOUS | — | — | **+1,2 dB → +0,6 dB** | **Impact 58 Hz** + **shimmer 3,2 s** à 71,00 | **Résolution** |
+| 68,35 | 71,24 | Logo + signature | Donnons à chaque enfant les moyens de réussir. | Chaleureuse, conclusive | **+1 dB** | **Signature : 3 cloches** (784 · 1046 · 1319 Hz) à 68,30 / 68,56 / 68,82 | **Inspiration** |
+| 71,00 | 74,20 | Bloc CONTACTEZ-NOUS | — | — | **+1,2 dB → +0,6 dB** | **Impact 58 Hz** + **shimmer 3,2 s** | **Résolution** |
 | 74,20 | 76,57 | Maintien | — | — | Descente vers le silence | — | Laisser l'image |
-
-**Les 5 dernières secondes, muettes dans l'original, portent désormais la résolution musicale.**
-Mesuré sur le fichier livré : 72–73 s à −11,2 dB, 75–76 s à −28,2 dB, fin à −35,4 dB.
 
 ### Progression émotionnelle (les 5 étapes demandées)
 
 | Étape | Fenêtre | Traitement |
 |---|---|---|
-| **Introduction** — curiosité, connexion | 0 → 11 s | Piano seul, −7 à −4 dB. Rien d'autre. |
-| **Développement** — découverte, engagement | 11 → 31 s | Entrée des percussions organiques à 18 s, puis des cordes à 26 s |
+| **Introduction** — curiosité, connexion | 0 → 11 s | Piano, **−4,5 dB** (et non −7 : le hook a besoin d'un appui) |
+| **Développement** — découverte, engagement | 11 → 31 s | Percussions organiques à 18 s, cordes à 26 s |
 | **Progression** — espoir, confiance | 31 → 43 s | Montée continue −2,6 → −1 dB |
-| **Climax** — inspiration, réussite | 43 → 49 s | Riser, sommet à **+0,5 dB** à 46,3 s, impact grave et shimmer sur la barre dorée |
-| **Conclusion** — résolution, mémorisation | 49 → 76,5 s | Cloches de marque, effacement sur le numéro, remontée finale à +1,2 dB, descente |
+| **Climax** — inspiration, réussite | 43 → 49 s | Riser, sommet à **+0,5 dB** à 46,3 s, impact grave et shimmer |
+| **Conclusion** — résolution, mémorisation | 49 → 76,5 s | Cloches de marque, effacement sur le numéro, remontée à +1,2 dB, descente |
 
 ---
 
@@ -387,29 +426,24 @@ normaliser. Remplacé par des gains statiques mesurés + limiteur suréchantillo
 
 | Vérification | Attendu | Mesuré | État |
 |---|---|---|---|
-| Durée du conteneur | 76,566667 s | **76,566016 s** | ✅ écart 0,65 ms (granularité d'une trame AAC) |
+| Durée du conteneur | 76,566667 s | **76,566016 s** | ✅ écart 0,65 ms (une trame AAC) |
 | Images vidéo | 2295 | **2295** | ✅ identique |
-| Codec / dimensions / cadence vidéo | h264 · 1080×1920 · 30 fps | **h264 · 1080×1920 · 30/1** | ✅ flux recopié |
+| Codec / dimensions / cadence | h264 · 1080×1920 · 30 fps | identiques | ✅ flux recopié |
 | Piste vidéo modifiée ? | Non | `-c:v copy` | ✅ aucune modification |
-| Loudness intégré | −14 LUFS | **−13,9 LUFS** | ✅ norme réseaux sociaux |
-| Vrai pic | ≤ −1,0 dBTP | **−1,2 dBTP** | ✅ |
-| LRA | — | 3,1 LU | ⚠️ voir note |
-| Écart voix / musique pendant la parole | 11–12 dB | **11,3 dB** | ✅ réglage des spots radio |
-| Remontée de la musique dans les respirations | audible | **+8,4 dB** | ✅ |
-| Chevauchement de phrases | 0 | **0** sur 20 | ✅ |
-| Fin de la dernière phrase | avant 76,5 s | 71,20 s | ✅ 5,4 s d'image tenue |
-| Les 5 dernières secondes | non muettes | **−11,2 → −35,4 dB** | ✅ corrigé (original : −240 dB) |
+| Loudness intégré | −14 LUFS | **−14,0 LUFS** | ✅ |
+| Vrai pic | ≤ −1,0 dBTP | **−1,1 dBTP** | ✅ |
+| Écart voix / musique sous la parole | 11–12 dB | **11,7 dB** | ✅ réglage des spots radio |
+| Remontée de la musique dans les respirations | audible | **+7,1 dB** | ✅ |
+| **Niveau du hook à 0,4 s** | immédiat | **−11,8 dB** | ✅ plus de démarrage mou |
+| Projection de la voix (centroïde) | > Abi (2101 Hz) | **3174 Hz** | ✅ plus de chuchotement |
+| Chevauchement de phrases | 0 | **0** sur 21 | ✅ |
+| Synchro des trois puces (difficultés / capacités / besoins) | sur l'image | **+0,08 / −0,18 / +0,10 s** | ✅ |
+| Fin de la dernière phrase | avant 76,5 s | 71,24 s | ✅ 5,3 s d'image tenue |
+| Les 5 dernières secondes | non muettes | **−19,6 dB** | ✅ corrigé (original : −240 dB) |
 | Trames muettes sur l'ensemble | — | **1 sur 765** | ✅ |
-| Lecture réelle en navigateur | sans erreur | **0 erreur**, lecture et navigation à 2 / 20 / 45 / 68 / 74 s | ✅ |
-| Fidélité au produit | aucune invention | 6 faits, tous présents dans l'original | ✅ |
-| Numéro de téléphone | 76 173 70 70 | identique | ✅ |
-| Intelligibilité de la voix | — | voix à −16,0 dB, musique à −27,3 dB sous la parole | ✅ |
-
-**Note sur le LRA (3,1 LU).** C'est bas, et c'est normal pour un film publicitaire à voix off continue :
-la dynamique perçue vient de la **progression du lit musical** (automation de −7 à +1,2 dB, soit 8,2 dB
-d'amplitude), que la mesure LRA globale ne reflète pas parce que la voix compressée domine l'intégration.
-Si vous voulez un LRA plus élevé, il faut creuser davantage les silences entre les chapitres — au prix
-d'un rendu moins dense sur un haut-parleur de téléphone.
+| Lecture réelle en navigateur | sans erreur | **0 erreur**, navigation à 2 / 20 / 45 / 68 / 74 s | ✅ |
+| Fidélité au produit | aucune invention | 6 faits, tous dans l'original | ✅ |
+| LRA | — | 3,4 LU | ⚠️ bas, normal pour une voix off continue (voir note v1) |
 
 ---
 
@@ -417,22 +451,24 @@ d'un rendu moins dense sur un haut-parleur de téléphone.
 
 | Fichier | Contenu |
 |---|---|
-| `alloprof-modele1.mp4` | **Le livrable.** 76,566 s · 6,7 Mo · vidéo intacte, audio neuf |
-| `alloprof-vo-seule.mp3` | La voix off traitée, seule (pour remonter sur un autre lit) |
+| `alloprof-modele1.mp4` | **Le livrable.** 76,566 s · 6,8 Mo · vidéo intacte, audio neuf |
+| `alloprof-vo-seule.mp3` | La voix off traitée, seule |
 | `alloprof-musique-seule.mp3` | Le lit musical avec son automation, seul |
-| `alloprof-vo-alternative-keli.mp3` | La seconde voix testée (Keli), brute |
-| `alloprof-src/montage.py` | Le script de montage : 20 marques, 9 transitions, 13 puces, courbe d'automation en 20 points, synthèse des effets |
-| `alloprof-src/marques.json` | Le tableau des marques réelles |
-| `alloprof-src/transcript.json` | La transcription de l'original (timecodes) |
-| `alloprof-src/tr-abi.json` | La transcription de la prise retenue (pour le réalignement) |
+| `alloprof-vo-alternative-elisa.mp3` | La seconde voix testée (Elisa), brute, pour comparer à l'oreille |
+| `alloprof-src/montage2.py` | Le montage de la v2 : 21 marques, rognage automatique des silences, 9 transitions, 13 puces, courbe d'automation |
+| `alloprof-src/montage.py` | Le montage de la v1 (conservé) |
+| `alloprof-src/marques.json`, `transcript.json`, `tr-abi.json` | Marques réelles, transcription de l'original, transcription de la prise v1 |
 
 ## Coûts engagés
 
 | Poste | Détail | Montant |
 |---|---|---|
-| Voix off ElevenLabs | 2 prises × 674,5 crédits | **0,30 $** |
-| Musique Kie.ai | 2 tâches, 4 pistes générées | crédits Kie (72 332 disponibles avant) |
-| Tout le reste | Analyse, transcription, montage, mixage, sound design — synthétisé en code | **0 $** |
+| Voix off v1 | 2 prises (Abi, Keli) | 0,30 $ |
+| Conception de voix | 3 aperçus + sauvegarde | ~0,10 $ |
+| Voix off v2 | 2 prises (voix conçue, Elisa) | **0,18 $** |
+| Musique Kie.ai | 2 tâches, 4 pistes | crédits Kie |
+| Analyse, montage, mixage, sound design | synthétisé en code | 0 $ |
+| **Total voix** | | **≈ 0,58 $** |
 
 ## Modèle 2 — Premium EdTech Product Launch
 
