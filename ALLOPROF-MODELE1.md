@@ -243,15 +243,20 @@ Le faire progresser. Lui rendre confiance. Révéler ce qu'il a en lui.
 Allô Prof Sénégal. Une autre approche du soutien scolaire, inclusive et spécialisée.
 Vous voulez en savoir plus ?
 Appelez-nous. Ou écrivez sur WhatsApp.
-76 173 70 70.
+Soixante-seize. Cent soixante-treize. Soixante-dix. Soixante-dix.
 Ou par e-mail. L'adresse est à l'écran.
 Donnons à chaque enfant les moyens de réussir.
 ```
 
 **Note de rendu :** la prise dure **58,04 s** pour 76,57 s de vidéo. L'écart est voulu : il donne la marge
 pour poser chaque phrase sur son élément visuel, avec de vrais silences entre elles. Le modèle lit le
-numéro **en mots** (« soixante-seize, cent soixante-treize, soixante-dix, soixante-dix »), ce qui prend
-3,5 s — c'est mieux à l'oral, et le montage lui réserve sa propre fenêtre.
+numéro **en mots**, ce qui prend 3,5 s, et le montage lui réserve sa propre fenêtre.
+
+> **Correction v2.1 — le numéro.** Écrit en chiffres (`76 173 70 70`), le modèle le lit **chiffre par
+> chiffre** : « sept, six, un, sept, trois, sept, zéro, sept, zéro ». Vérifié par transcription de la prise.
+> C'est une lecture à l'anglaise, illisible à l'oral en français. Correctif : écrire le numéro **en toutes
+> lettres** dans le script, par groupes. La prise livrée dit bien **« 76, 173, 70, 70 »** (vérifié par
+> transcription du fichier final, fenêtre 59–63,5 s).
 
 ---
 
