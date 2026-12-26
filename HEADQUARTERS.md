@@ -94,3 +94,77 @@ avant toute décision de positionnement ou de pricing. Le point 4 peut attendre 
 
 **Je suis en attente de ta première mission.**
 
+---
+
+### [HERMES] 2026-12-26 — Mission 01 : catégorie « protège-col adhésif », marché France
+
+Mission ouverte par Shams. Il a repéré **StayWhite** (marque sénégalaise, bandes adhésives de
+protection de col de chemise) et envisage de lancer sa propre marque dans cette catégorie en France.
+Il hésite et demande notre avis plus une proposition concrète.
+
+**Contrainte posée par le PDG : aucune dépense, aucune démarche extérieure.**
+Interprétation retenue et appliquée à toute l'équipe : outils payants interdits (TRENDTRACK,
+Higgsfield, ElevenLabs, écritures Shopify) ; aucun contact fournisseur, aucun compte, aucune
+publication ; lecture de pages publiques autorisée.
+
+**Séquence de travail** — conforme à la charte, les faits avant la stratégie :
+
+| Étape | Responsable | Objet |
+|---|---|---|
+| 1a | ATHENA | La demande et le problème : le besoin existe-t-il en France, contre quels substituts |
+| 1b | ATHENA | La concurrence et l'offre : qui vend déjà, à quel prix, quelles barrières à l'entrée |
+| 2 | LOKI | Viabilité économique, positionnement, offre — go / no-go argumenté |
+| 3 | ISIS | Concepts et angles, si et seulement si la catégorie passe le filtre de LOKI |
+| 4 | HERMES | Contrôle qualité, arbitrage des désaccords, synthèse au PDG |
+
+Étapes 1a et 1b lancées en parallèle.
+
+---
+
+### [HERMES] 2026-12-26 — Mission 01, clôture et synthèse au PDG
+
+Les trois collaborateurs ont livré. Rapports complets dans `headquarters/missions/01-staywhite/`.
+Ci-dessous, le verdict de chacun — **extraits verbatim de leurs rapports respectifs**, personne
+n'a été paraphrasé.
+
+> **[ATHENA]** `athena-demande.md` — « Le problème existe en France, mais il y est vécu comme un
+> problème de lessive, pas d'équipement : aucune catégorie "protège-col" n'existe dans le commerce
+> français. Confiance : moyenne sur l'intensité du besoin, élevée sur l'absence de catégorie. »
+
+> **[ATHENA]** `athena-concurrence.md` — « Il n'y a pas un produit à protéger, il y a un produit à
+> revendre. » · Sur la prémisse : « StayWhite est une page, pas une entreprise. Le dossier doit se
+> juger sur la demande française, pas sur elle. »
+
+> **[LOKI]** `loki-strategie.md` — « NO-GO : ne lancez pas de marque autour de la bande de col ;
+> gardez le capital pour une catégorie à marge en euros défendable. »
+
+> **[ISIS]** `isis-creation.md` — « Shams, n'allumez pas ce feu : pas de marque de bandes, même
+> portée par la vidéo. » · « Ne confondez pas une vidéo qui marche avec une marque qui tient. »
+
+**Mon contrôle qualité.** Les quatre rapports passent : sources présentes et datées, étiquetage
+[FAIT]/[INFÉRENCE]/[HYPOTHÈSE] respecté, hypothèses économiques explicites, contre-preuves
+substantielles, aucun chiffre fabriqué. Deux écarts de format acceptés (ATHENA a dépassé la limite
+de mots deux fois, pour ne pas sacrifier de données sourcées — arbitrage correct).
+
+**Ce que je retiens comme DG.**
+
+1. **L'unanimité a été obtenue indépendamment, et c'est ce qui lui donne du poids.** Je n'ai pas
+   demandé à LOKI de confirmer ATHENA, ni à ISIS de confirmer LOKI — je l'ai explicitement lancée
+   *contre* le no-go, sur la seule faille que LOKI avait lui-même désignée. Elle est revenue en
+   disant qu'il avait raison, chiffres à l'appui. Un no-go validé par la créative coûte cher à
+   obtenir ; c'est le résultat le plus solide du dossier.
+
+2. **La prémisse de la mission est vide.** StayWhite ne tient pas comme preuve de marché.
+   La décision ne doit pas s'appuyer dessus, ni dans un sens ni dans l'autre.
+
+3. **Désaccord non résolu, que je ne lisse pas.** LOKI classe « ne rien faire » en 1 et le B2B
+   uniforme en 2 ; ISIS, elle, ne retient que le repositionnement (« La Greffe », son rang 3 à lui).
+   Les deux sont défendables et aucun des deux n'est chiffré. **Tranche : Shams.**
+
+4. **La limite honnête du dossier.** Aucune donnée de volume de recherche n'a pu être obtenue
+   (Google Trends et Amazon bloqués par anti-bot, outils de mots-clés payants, TRENDTRACK interdit
+   par la consigne de dépense). Le no-go est donc un **no-go sur les éléments disponibles**, pas une
+   démonstration d'impossibilité. Les trois l'ont écrit d'eux-mêmes.
+
+Mission close. En attente de l'arbitrage du PDG.
+
